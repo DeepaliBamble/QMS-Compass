@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QMS Compass · Document Life Cycle Data Integrity Assessment</title>
+<style>
+:root{
+  --bg:#f3f5f9;--card:#fff;--line:#e3e6ec;--line2:#eef0f4;
+  --ink:#0b0b0b;--ink2:#4f5562;--ink3:#8a909c;
+  --nav:#0d1830;--nav2:#172647;--navInk:#c5cfe2;
+  --accent:#2a78d6;--accent2:#1c5cab;--accentSoft:#e8f1fc;
+  --good:#0ca30c;--warning:#fab219;--serious:#ec835a;--critical:#d03b3b;--na:#8a96a3;
+  --radius:14px;--shadow:0 1px 2px rgba(13,24,48,.05),0 6px 20px rgba(13,24,48,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.45 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:linear-gradient(180deg,#0d1830 0%,#11214a 100%);color:var(--navInk);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px;cursor:pointer}
+.brand b{color:#fff;font-size:15px;display:block}.brand small{font-size:11px;color:#8ea0bb}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:9px;color:var(--navInk);text-decoration:none;cursor:pointer;font-weight:500;margin-bottom:2px}
+.nav a:hover{background:var(--nav2)}
+.nav a.on{background:linear-gradient(90deg,#2a78d6,#3a5fd0);color:#fff;box-shadow:0 4px 14px rgba(42,120,214,.35)}
+.nav a .ic{width:18px;text-align:center}
+.nav a .cnt{margin-left:auto;font-size:11px;background:rgba(255,255,255,.14);padding:1px 7px;border-radius:10px}
+.side .foot{margin-top:auto;font-size:11px;color:#7d8ea8;padding:8px;border-top:1px solid #23344f}
+main{min-width:0}
+.top{position:sticky;top:0;z-index:5;background:rgba(243,245,249,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:12px 24px;flex-wrap:wrap}
+.top h1{font-size:18px;margin:0;font-weight:700}
+.top .sub{color:var(--ink2);font-size:12px}
+.top .sp{flex:1}
+select,input[type=text],input[type=date],textarea{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;color:var(--ink);width:100%}
+textarea{resize:vertical;min-height:54px}
+input:focus,select:focus,textarea:focus{outline:2px solid #bcd6f6;border-color:var(--accent)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 13px;cursor:pointer;color:var(--ink);font-weight:600;white-space:nowrap}
+.btn:hover{border-color:#c4c9d2}
+.btn.pri{background:linear-gradient(135deg,#2a78d6,#3a5fd0);border-color:transparent;color:#fff}
+.btn.grn{background:linear-gradient(135deg,#0ca30c,#1baf7a);border-color:transparent;color:#fff}
+.btn.vio{background:linear-gradient(135deg,#7b5cf0,#a04fd8);border-color:transparent;color:#fff}
+.btn.sm{padding:4px 10px;font-size:12px}
+.wrap{padding:22px 24px 60px;max-width:1520px}
+.page{display:none}.page.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ghero{grid-template-columns:1.05fr 2fr}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;min-width:0}
+.card h3{margin:0 0 2px;font-size:14.5px;font-weight:700}
+.card .hint{color:var(--ink3);font-size:12px;margin:0 0 12px}
+.muted{color:var(--ink3)}
+.mt{margin-top:16px}
+/* hero */
+.hero{background:radial-gradient(120% 140% at 0% 0%,#2a78d6 0%,#3a3fb8 45%,#14205a 100%);color:#fff;border:none;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;bottom:-60px;width:220px;height:220px;border-radius:50%;background:rgba(27,175,122,.3);filter:blur(10px)}
+.hero .lbl{font-size:12px;opacity:.85;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.hero .row{display:flex;gap:20px;align-items:center;position:relative;z-index:1;margin-top:8px}
+.hero .big{font-size:50px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.hero .big small{font-size:20px;opacity:.8}
+.capnote{font-size:12px;margin-top:12px;padding:8px 10px;border-radius:9px;position:relative;z-index:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25)}
+.meter{height:8px;background:var(--line2);border-radius:6px;overflow:hidden;margin-top:6px}
+.meter>span{display:block;height:100%;border-radius:6px;background:var(--accent)}
+.hero .meter{background:rgba(255,255,255,.2)}.hero .meter>span{background:#7ee2b8}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ktile{position:relative;overflow:hidden;padding:16px 18px}
+.ktile .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;font-size:17px;font-weight:700;margin-bottom:8px;background:var(--kc)}
+.ktile .lbl{color:var(--ink2);font-size:12px;font-weight:600}
+.ktile .val{font-size:28px;font-weight:780;letter-spacing:-.02em}
+.ktile .meta{color:var(--ink3);font-size:12px}
+.ktile:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--kc)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.viz svg{display:block;width:100%;height:auto}
+.donutWrap{display:flex;gap:18px;align-items:center}
+.donutWrap .viz{width:170px;flex:none}
+.dl{display:flex;flex-direction:column;gap:9px;font-size:12.5px;flex:1}
+.dl div{display:flex;align-items:center;gap:8px}
+.dl i{width:10px;height:10px;border-radius:3px}
+.dl b{margin-left:auto;font-variant-numeric:tabular-nums}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bars .r{display:grid;grid-template-columns:235px 1fr 52px;gap:10px;align-items:center;font-size:12.5px}
+.bars .r .nm{display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars .bar{height:14px;background:var(--line2);border-radius:8px;overflow:hidden}
+.bars .bar span{display:block;height:100%;border-radius:8px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bars .v{font-weight:750;text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);font-weight:700;background:#f8f9fb}
+tbody tr:hover td{background:#f8fafd}
+.heat{border-collapse:separate;border-spacing:3px}
+.heat th{background:transparent;font-size:11px;text-transform:none;letter-spacing:0;text-align:center;padding:4px;color:var(--ink2);white-space:nowrap}
+.heat th.rh{text-align:left}
+.heat td{text-align:center;padding:9px 4px;border-radius:7px;border:none;font-weight:750;font-size:12px}
+.heat td.rh{text-align:left;font-weight:650;background:#fff;white-space:nowrap}
+.heat tbody tr:hover td{filter:brightness(1.05)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.pill.c3{background:#fdf1f1;color:#8f1f1f;border:1px solid #efc3c3}
+.pill.c2{background:#fef6f0;color:#8a3d12;border:1px solid #f6dcc9}
+.pill.c1{background:#f0f5fc;color:#1c5cab;border:1px solid #d3e3f7}
+.pill.ds{background:#efedfc;color:#4a3aa7;border:1px solid #dcd6fa}
+.status{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;padding:3px 10px;border-radius:20px;color:#fff}
+.clause{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--accentSoft);color:var(--accent2);padding:2px 7px;border-radius:6px;font-weight:700;white-space:nowrap}
+.capaid{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;font-weight:700;color:#4a3aa7;background:#efedfc;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.reclist{margin:0;padding-left:0;list-style:none;counter-reset:r}
+.reclist>li{position:relative;padding:12px 14px 12px 50px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:linear-gradient(90deg,#f8faff,#fff);counter-increment:r}
+.reclist>li:before{content:counter(r);position:absolute;left:12px;top:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:12px;background:linear-gradient(135deg,#2a78d6,#1baf7a)}
+.reclist>li.crit{background:linear-gradient(90deg,#fff3f1,#fff);border-color:#f3c9c2}
+.reclist>li.crit:before{background:linear-gradient(135deg,#ff7a59,#d03b3b)}
+/* doc cards */
+.dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column}
+.dcard:hover{transform:translateY(-4px);box-shadow:0 12px 30px rgba(13,24,48,.14)}
+.dcard .hd{padding:16px 90px 16px 16px;color:#fff;position:relative;min-height:112px}
+.dcard .hd:after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12)}
+.dcard .hd .em{font-size:26px;line-height:1}
+.dcard .hd b{display:block;font-size:15px;margin-top:8px}
+.dcard .hd small{opacity:.9;font-size:11.5px}
+.dcard .ring{position:absolute;right:12px;top:14px;z-index:1}
+.dcard .bd{padding:12px 16px 14px;display:flex;flex-direction:column;gap:8px;flex:1;font-size:12.5px}
+.dcard .chips{display:flex;gap:6px;flex-wrap:wrap}
+.chipc{font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px}
+/* question view */
+.qhead{border-radius:16px;color:#fff;padding:18px 22px;display:flex;align-items:center;gap:18px;position:relative;overflow:hidden;margin-bottom:14px}
+.qhead:after{content:"";position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.1)}
+.qhead .em{font-size:36px}
+.qhead h2{margin:0;font-size:20px}
+.qhead .sp{flex:1}
+.stchips{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:62px;z-index:3;background:rgba(243,245,249,.95);backdrop-filter:blur(6px);padding:8px 0 10px}
+.stchip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;font-size:12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.stchip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.stchip:hover{border-color:var(--accent)}
+.filt{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:12.5px;margin-bottom:10px}
+.stage{margin-bottom:18px;scroll-margin-top:120px}
+.stage .sh{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.stage .sh .num{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800}
+.stage .sh h3{margin:0;font-size:15.5px}
+.stage .sh .sp{flex:1}
+.qc{background:#fff;border:1px solid var(--line);border-left:5px solid #d6dbe3;border-radius:12px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:14px}
+.qc.rC{border-left-color:var(--good)}.qc.rP{border-left-color:var(--warning)}.qc.rN{border-left-color:var(--critical)}.qc.rNA{border-left-color:var(--na)}
+.qc .qt{grid-column:1/-1;display:flex;gap:12px;align-items:flex-start}
+.qc .qt .tx{flex:1;font-size:13.5px;line-height:1.5}
+.qc .ref{font-size:11.5px;color:var(--ink3);margin-top:4px}
+.seg{display:flex;flex-direction:column;gap:6px}
+.seg .opts{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:7px 6px;font-size:12.5px;font-weight:650;cursor:pointer;color:var(--ink2);transition:all .15s}
+.seg button:hover{border-color:#b9c3d0}
+.seg button.on.C{background:linear-gradient(135deg,#0ca30c,#1baf7a);color:#fff;border-color:transparent}
+.seg button.on.P{background:linear-gradient(135deg,#fab219,#f59e0b);color:#3d2a00;border-color:transparent}
+.seg button.on.N{background:linear-gradient(135deg,#ff7a59,#d03b3b);color:#fff;border-color:transparent}
+.seg button.on.NA{background:#8a96a3;color:#fff;border-color:transparent}
+.fl{font-size:11px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.rec{grid-column:1/-1;border-radius:10px;padding:10px 12px;font-size:12.5px;display:none;background:#fff8e6;border:1px solid #f7e0a6}
+.rec.n{background:#fdf1f1;border-color:#efc3c3}
+.rec.show{display:block}
+/* action plan */
+.apbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.apbar select{width:auto}
+.aptbl{min-width:1350px}.aptbl td{font-size:12.5px}.aptbl select,.aptbl input{min-width:0}
+.aptbl textarea{min-height:64px;font-size:12.5px}
+.aptbl input,.aptbl select{font-size:12.5px;padding:5px 7px}
+.aptbl tr.od td{background:#fff6f5}
+.edited{font-size:10.5px;color:#7b5cf0;font-weight:700}
+.prio{display:inline-block;font-weight:800;font-size:11px;padding:3px 9px;border-radius:20px;color:#fff;white-space:nowrap}
+.p1{background:linear-gradient(135deg,#ff7a59,#d03b3b)}.p2{background:linear-gradient(135deg,#fab219,#ec835a)}.p3{background:linear-gradient(135deg,#5fb4ff,#2a78d6)}
+.lnk{background:none;border:none;color:var(--accent);cursor:pointer;font-size:11.5px;padding:0;font-weight:600}
+.lnk.red{color:var(--critical)}
+/* setup */
+.dtsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dtsel label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}
+.dtsel label .em{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex:none}
+.dtsel label small{display:block;color:var(--ink3);font-size:11.5px}
+.dtsel input{width:18px;height:18px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#0d1830;color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;z-index:300;transition:transform .3s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.on{transform:translateX(-50%) translateY(0)}
+/* sheet */
+.sheet-ov{position:fixed;inset:0;background:rgba(13,24,48,.6);z-index:45;display:none;overflow:auto;padding:24px}
+.sheet-ov.on{display:block}
+.sheet{background:#fff;max-width:980px;margin:0 auto;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.sheet-bar{position:sticky;top:0;background:#0d1830;color:#fff;padding:12px 18px;border-radius:14px 14px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:2}
+.sheet-bar label{font-size:12.5px;display:inline-flex;gap:5px;align-items:center}
+.sheet-bar .sp{flex:1}
+@media(max-width:1150px){.g2,.g3,.ghero{grid-template-columns:1fr!important}.kgrid{grid-template-columns:repeat(2,1fr)}.app{grid-template-columns:1fr}.side{position:static;height:auto}.qc{grid-template-columns:1fr}}
+</style>
+<style id="rptcss">
+#reportDoc{padding:34px 42px;color:#111;font:13px/1.5 "Inter","Segoe UI",system-ui,sans-serif;background:#fff}
+#reportDoc *{-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}
+#reportDoc h2{font-size:17px;margin:28px 0 10px;padding-bottom:6px;border-bottom:3px solid;border-image:linear-gradient(90deg,#2a78d6,#1baf7a) 1;color:#14205a}
+#reportDoc h3{font-size:14px;margin:16px 0 6px;color:#14205a}
+#reportDoc table{width:100%;border-collapse:collapse;font-size:11.5px}
+#reportDoc th,#reportDoc td{border:1px solid #e3e6ec;padding:6px 7px;text-align:left;vertical-align:top}
+#reportDoc th{background:#eef2f8;font-weight:700;color:#14205a}
+#reportDoc .rcover{background:radial-gradient(120% 140% at 0% 0%,#2a78d6 0%,#3a3fb8 45%,#14205a 100%);color:#fff;border-radius:14px;padding:30px 32px;position:relative;overflow:hidden}
+#reportDoc .rcover:after{content:"";position:absolute;right:-50px;bottom:-60px;width:220px;height:220px;border-radius:50%;background:rgba(27,175,122,.35)}
+#reportDoc .rcover .rtop{display:flex;gap:14px;align-items:center}
+#reportDoc .rcover h1{font-size:26px;margin:0;line-height:1.15;color:#fff}#reportDoc .rcover .rtop{position:relative;z-index:1;padding-right:150px}
+#reportDoc .rcover .eb{font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:#9ec5f4}
+#reportDoc .rcover .meta{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 20px;font-size:12.5px;margin-top:18px;padding-right:150px;position:relative;z-index:1}
+#reportDoc .rcover .meta span{opacity:.75}
+#reportDoc .rcover .score{position:absolute;right:30px;top:26px;z-index:1;text-align:center}
+#reportDoc .kp{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
+#reportDoc .kp div{border:1px solid #e3e6ec;border-radius:10px;padding:10px 6px;text-align:center;border-top:4px solid var(--k)}
+#reportDoc .kp b{display:block;font-size:20px;color:var(--k)}
+#reportDoc .kp small{font-size:10.5px;color:#4f5562}
+#reportDoc .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+#reportDoc .bars{display:flex;flex-direction:column;gap:7px}
+#reportDoc .bars .r{display:grid;grid-template-columns:175px 1fr 38px;gap:8px;align-items:center;font-size:11.5px}
+#reportDoc .bars .bar{height:11px;background:#eef0f4;border-radius:6px;overflow:hidden}
+#reportDoc .bars .bar span{display:block;height:100%;border-radius:6px}
+#reportDoc .bars .v{font-weight:700;text-align:right}
+#reportDoc .heat{border-collapse:separate;border-spacing:2px}
+#reportDoc .heat td,#reportDoc .heat th{border:none;text-align:center;font-size:10.5px;padding:5px 3px}
+#reportDoc .heat th{background:none}
+#reportDoc .heat td{border-radius:5px;font-weight:700}
+#reportDoc .heat td.rh{text-align:left;background:#fff}
+#reportDoc .rt{display:inline-block;padding:2px 9px;border-radius:12px;font-size:10.5px;font-weight:700;color:#fff}
+#reportDoc .pr{display:inline-block;padding:2px 8px;border-radius:12px;font-size:10.5px;font-weight:800;color:#fff;white-space:nowrap}
+#reportDoc .es{background:#f5f8fe;border:1px solid #dbe6f7;border-left:5px solid #2a78d6;border-radius:10px;padding:12px 14px}
+#reportDoc ol.rl li{margin-bottom:7px}
+#reportDoc .dt{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+#reportDoc .dt i{width:10px;height:10px;border-radius:3px;display:inline-block}
+#reportDoc .sig{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+#reportDoc .sig div{border-top:1px solid #333;padding-top:6px;font-size:11.5px;margin-top:46px}
+#reportDoc .pb{page-break-before:always}
+#reportDoc tr{page-break-inside:avoid}
+#reportDoc .ft{margin-top:24px;font-size:10.5px;color:#8a909c;text-align:center}
+</style>
+<style>
+/* ===== COVER ===== */
+#cover{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;color:#fff;
+  background:radial-gradient(1200px 800px at 15% 20%,#1d4fb8 0%,transparent 60%),radial-gradient(900px 700px at 85% 80%,#0f8a68 0%,transparent 60%),radial-gradient(700px 500px at 80% 10%,#5b3fc4 0%,transparent 60%),#070f24;
+  transition:opacity .8s ease,transform .8s ease}
+#cover.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#cover canvas{position:absolute;inset:0;width:100%;height:100%}
+#cover .aur{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.35;mix-blend-mode:screen}
+#cover .a1{background:#2a78d6;left:-15vmax;top:-20vmax;animation:drift1 18s ease-in-out infinite alternate}
+#cover .a2{background:#1baf7a;right:-20vmax;bottom:-25vmax;animation:drift2 22s ease-in-out infinite alternate}
+#cover .a3{background:#9085e9;right:10vmax;top:-30vmax;width:40vmax;height:40vmax;animation:drift1 26s ease-in-out infinite alternate-reverse}
+@keyframes drift1{to{transform:translate(12vmax,10vmax) scale(1.15)}}
+@keyframes drift2{to{transform:translate(-14vmax,-8vmax) scale(1.1)}}
+#cover .grid-bg{position:absolute;inset:-50%;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:60px 60px;transform:perspective(600px) rotateX(60deg) translateY(-10%);animation:gridMove 12s linear infinite;-webkit-mask-image:radial-gradient(ellipse at 50% 70%,#000 20%,transparent 65%);mask-image:radial-gradient(ellipse at 50% 70%,#000 20%,transparent 65%)}
+@keyframes gridMove{to{background-position:0 60px,0 0}}
+#cover .inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#cover .logoWrap{position:relative;width:190px;height:190px;margin-bottom:22px;animation:popIn 1.1s cubic-bezier(.2,1.4,.4,1) both}
+#cover .logoWrap .pcLogo{width:100%;height:100%;filter:drop-shadow(0 0 30px rgba(95,180,255,.55))}
+#cover .halo{position:absolute;inset:-28px;border-radius:50%;border:1px solid rgba(255,255,255,.18);animation:ping 3s ease-out infinite}
+#cover .halo.h2{animation-delay:1.5s}
+@keyframes ping{0%{transform:scale(.75);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+#cover .orbit{position:absolute;inset:-48px;border-radius:50%;animation:spin 14s linear infinite}
+#cover .orbit i{position:absolute;top:50%;left:-6px;width:12px;height:12px;border-radius:50%;background:#7ee2b8;box-shadow:0 0 16px #7ee2b8}
+#cover .orbit.o2{inset:-74px;animation-duration:22s;animation-direction:reverse}
+#cover .orbit.o2 i{background:#9ec5f4;box-shadow:0 0 16px #9ec5f4;width:8px;height:8px;left:auto;right:-4px}
+.pcSpin{transform-origin:60px 60px;animation:spin 30s linear infinite}
+.pcNeedle{transform-origin:60px 60px;animation:needle 4.5s cubic-bezier(.3,1.6,.5,1) infinite}
+.pcLogo.sm .pcNeedle{animation:needleSm 6s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes needle{0%{transform:rotate(-120deg)}35%{transform:rotate(18deg)}50%{transform:rotate(-8deg)}62%{transform:rotate(4deg)}72%,100%{transform:rotate(0)}}
+@keyframes needleSm{0%,100%{transform:rotate(0)}50%{transform:rotate(12deg)}}
+@keyframes popIn{from{transform:scale(.3) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+#cover .eyebrow{font-size:12.5px;letter-spacing:.32em;text-transform:uppercase;color:#9ec5f4;animation:rise .9s .5s both}
+#cover h1{font-size:clamp(44px,7vw,92px);margin:8px 0 4px;font-weight:800;letter-spacing:-.035em;line-height:1;
+  background:linear-gradient(100deg,#fff 0%,#cde2fb 30%,#7ee2b8 50%,#cde2fb 70%,#fff 100%);background-size:250% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rise .9s .7s both,shine 6s 1.6s linear infinite}
+@keyframes shine{to{background-position:-250% center}}
+#cover h2{font-size:clamp(17px,2vw,24px);margin:4px 0 10px;font-weight:650;color:#fff;animation:rise .9s .8s both}
+#cover .tag{font-size:clamp(14px,1.5vw,18px);color:#dbe6f7;max-width:780px;animation:rise .9s .9s both}
+#cover .tag b{color:#7ee2b8;font-weight:650}
+@keyframes rise{from{opacity:0;transform:translateY(24px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+#cover .stats{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap;justify-content:center}
+#cover .stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);border-radius:16px;padding:14px 20px;min-width:140px;animation:rise .8s both}
+#cover .stat b{display:block;font-size:30px;font-weight:780;letter-spacing:-.02em}
+#cover .stat small{font-size:11.5px;color:#b9c8e2;letter-spacing:.04em}
+#cover .chipsC{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:20px;max-width:940px;animation:rise .9s 1.7s both}
+#cover .chipsC span{font-size:12px;padding:6px 12px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#dbe6f7}
+#cover .cta{margin-top:30px;display:inline-flex;align-items:center;gap:12px;font-size:17px;font-weight:700;padding:16px 30px;border-radius:40px;border:none;cursor:pointer;color:#06231a;
+  background:linear-gradient(135deg,#7ee2b8,#5fb4ff);box-shadow:0 10px 40px rgba(95,180,255,.45),inset 0 0 0 1px rgba(255,255,255,.4);animation:rise .9s 1.9s both,pulseC 2.4s 2.8s ease-in-out infinite;position:relative;overflow:hidden}
+#cover .cta:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:sweep 3s 2.5s ease-in-out infinite}
+#cover .cta .arr{transition:transform .2s}#cover .cta:hover .arr{transform:translateX(5px)}
+@keyframes pulseC{50%{box-shadow:0 10px 60px rgba(126,226,184,.7),inset 0 0 0 1px rgba(255,255,255,.4)}}
+@keyframes sweep{0%{left:-60%}60%,100%{left:130%}}
+#cover .hint{margin-top:14px;font-size:12px;color:#8ea0bb;animation:rise .9s 2.2s both}
+#cover .foot{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:11.5px;color:#7d8ea8;z-index:2}
+#cover .corner{position:absolute;top:22px;left:28px;z-index:2;display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;animation:rise .8s .2s both}
+#cover .corner .pcLogo{width:30px;height:30px}
+#cover .badgeR{position:absolute;top:22px;right:28px;z-index:2;font-size:11.5px;padding:6px 12px;border-radius:20px;background:rgba(126,226,184,.12);border:1px solid rgba(126,226,184,.35);color:#7ee2b8;animation:rise .8s .3s both}
+#cover .badgeR i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7ee2b8;margin-right:6px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.2}}
+.docf{position:absolute;z-index:1;opacity:.75;animation:floaty 10s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(var(--r))}50%{transform:translateY(-26px) rotate(calc(var(--r) + 12deg))}}
+@media (prefers-reduced-motion:reduce){#cover *,.pcNeedle,.pcSpin{animation:none!important}}
+@media (max-width:700px),(max-height:700px){#cover{overflow-y:auto}#cover .inner{justify-content:flex-start;height:auto;min-height:100%;padding:70px 18px 60px}
+#cover .logoWrap{width:120px;height:120px;margin-bottom:16px}#cover .orbit{inset:-28px}#cover .orbit.o2{inset:-44px}
+#cover .badgeR,#cover .foot,.docf{display:none}#cover .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:420px}#cover .stat{min-width:0;padding:10px}#cover .stat b{font-size:24px}}
+@media print{
+  @page{size:A4;margin:11mm}
+  #cover,.app,.toast,.sheet-bar{display:none!important}
+  body{background:#fff}
+  .sheet-ov{position:static;display:block!important;background:none;padding:0;overflow:visible}
+  .sheet{box-shadow:none;max-width:none;border-radius:0}
+  #reportDoc{padding:0}
+}
+</style>
+</head>
+<body>
+<div id="cover" role="button" tabindex="0" aria-label="Enter QMS Compass">
+  <div class="aur a1"></div><div class="aur a2"></div><div class="aur a3"></div>
+  <div class="grid-bg"></div>
+  <canvas id="net"></canvas>
+  <div class="docf" style="left:8%;top:22%;--r:-14deg"><svg width="64" height="78" viewBox="0 0 64 78"><defs><linearGradient id="dga" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1baf7a"/></linearGradient></defs><path d="M6 2h36l18 18v52a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="rgba(255,255,255,.1)" stroke="url(#dga)" stroke-width="2"/><path d="M42 2v18h18" fill="none" stroke="url(#dga)" stroke-width="2"/><g stroke="#cde2fb" stroke-width="2.4" stroke-linecap="round" opacity=".7"><path d="M12 32h30M12 42h36M12 52h24"/></g><circle cx="46" cy="60" r="9" fill="url(#dga)"/><path d="M42 60l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="docf" style="right:10%;top:30%;--r:12deg;animation-delay:-3s"><svg width="64" height="78" viewBox="0 0 64 78"><defs><linearGradient id="dgb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9085e9"/><stop offset="1" stop-color="#5fb4ff"/></linearGradient></defs><path d="M6 2h36l18 18v52a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="rgba(255,255,255,.1)" stroke="url(#dgb)" stroke-width="2"/><path d="M42 2v18h18" fill="none" stroke="url(#dgb)" stroke-width="2"/><g stroke="#cde2fb" stroke-width="2.4" stroke-linecap="round" opacity=".7"><path d="M12 32h30M12 42h36M12 52h24"/></g><circle cx="46" cy="60" r="9" fill="url(#dgb)"/><path d="M42 60l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="docf" style="left:14%;bottom:16%;--r:8deg;animation-delay:-5s"><svg width="64" height="78" viewBox="0 0 64 78"><defs><linearGradient id="dgc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ee2b8"/><stop offset="1" stop-color="#fab219"/></linearGradient></defs><path d="M6 2h36l18 18v52a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="rgba(255,255,255,.1)" stroke="url(#dgc)" stroke-width="2"/><path d="M42 2v18h18" fill="none" stroke="url(#dgc)" stroke-width="2"/><g stroke="#cde2fb" stroke-width="2.4" stroke-linecap="round" opacity=".7"><path d="M12 32h30M12 42h36M12 52h24"/></g><circle cx="46" cy="60" r="9" fill="url(#dgc)"/><path d="M42 60l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="docf" style="right:18%;bottom:12%;--r:-18deg;animation-delay:-1s"><svg width="64" height="78" viewBox="0 0 64 78"><defs><linearGradient id="dga2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1baf7a"/></linearGradient></defs><path d="M6 2h36l18 18v52a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4z" fill="rgba(255,255,255,.1)" stroke="url(#dga2)" stroke-width="2"/><path d="M42 2v18h18" fill="none" stroke="url(#dga2)" stroke-width="2"/><g stroke="#cde2fb" stroke-width="2.4" stroke-linecap="round" opacity=".7"><path d="M12 32h30M12 42h36M12 52h24"/></g><circle cx="46" cy="60" r="9" fill="url(#dga2)"/><path d="M42 60l3 3 5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="corner"><svg viewBox="0 0 120 120" class="pcLogo sm" aria-label="QMS Compass logo"><defs>
+<linearGradient id="pcgs0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1baf7a"/></linearGradient>
+<linearGradient id="pcNs0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#d03b3b"/></linearGradient>
+<linearGradient id="pcSs0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f1fc"/><stop offset="1" stop-color="#9ec5f4"/></linearGradient></defs>
+<circle cx="60" cy="60" r="56" fill="none" stroke="url(#pcgs0)" stroke-width="4"/>
+<circle cx="60" cy="60" r="46" fill="none" stroke="url(#pcgs0)" stroke-width="1.2" stroke-dasharray="2 5" class="pcSpin"/>
+<g fill="url(#pcgs0)" opacity=".9"><path d="M60 8 l4 10 h-8z"/><path d="M60 112 l4 -10 h-8z"/><path d="M8 60 l10 -4 v8z"/><path d="M112 60 l-10 -4 v8z"/></g>
+<g class="pcNeedle"><path d="M60 20 L69 60 L51 60 Z" fill="url(#pcNs0)"/><path d="M60 100 L69 60 L51 60 Z" fill="url(#pcSs0)"/>
+<rect x="53" y="53" width="14" height="14" rx="7" fill="#fff"/><path d="M60 56 v8 M56 60 h8" stroke="#1baf7a" stroke-width="2.4" stroke-linecap="round"/></g></svg><span>QMS Compass</span></div>
+  <div class="badgeR"><i></i>ALCOA+ · PIC/S PI 041-1 · 21 CFR Part 11</div>
+  <div class="inner">
+    <div class="logoWrap"><div class="orbit"><i></i></div><div class="orbit o2"><i></i></div><div class="halo"></div><div class="halo h2"></div><svg viewBox="0 0 120 120" class="pcLogo" aria-label="QMS Compass logo"><defs>
+<linearGradient id="pcgbig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1baf7a"/></linearGradient>
+<linearGradient id="pcNbig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#d03b3b"/></linearGradient>
+<linearGradient id="pcSbig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f1fc"/><stop offset="1" stop-color="#9ec5f4"/></linearGradient></defs>
+<circle cx="60" cy="60" r="56" fill="none" stroke="url(#pcgbig)" stroke-width="4"/>
+<circle cx="60" cy="60" r="46" fill="none" stroke="url(#pcgbig)" stroke-width="1.2" stroke-dasharray="2 5" class="pcSpin"/>
+<g fill="url(#pcgbig)" opacity=".9"><path d="M60 8 l4 10 h-8z"/><path d="M60 112 l4 -10 h-8z"/><path d="M8 60 l10 -4 v8z"/><path d="M112 60 l-10 -4 v8z"/></g>
+<g class="pcNeedle"><path d="M60 20 L69 60 L51 60 Z" fill="url(#pcNbig)"/><path d="M60 100 L69 60 L51 60 Z" fill="url(#pcSbig)"/>
+<rect x="53" y="53" width="14" height="14" rx="7" fill="#fff"/><path d="M60 56 v8 M56 60 h8" stroke="#1baf7a" stroke-width="2.4" stroke-linecap="round"/></g></svg></div>
+    <div class="eyebrow">Navigate data integrity with confidence</div>
+    <h1>QMS Compass</h1>
+    <h2>Document Life Cycle · Data Integrity Assessment</h2>
+    <div class="tag">Assess every GMP document from <b>creation to destruction</b>: BMR, BPR, SOPs, forms, checklists, logbooks, STPs, specifications and TDS. It scores <b>ALCOA+</b> controls, finds the gaps, <b>generates an editable CAPA action plan</b> and produces an inspection-ready report.</div>
+    <div class="stats">
+      <div class="stat" style="animation-delay:1.1s"><b data-count="0" id="cvD">0</b><small>DOCUMENT TYPES</small></div>
+      <div class="stat" style="animation-delay:1.25s"><b data-count="10">0</b><small>LIFECYCLE STAGES</small></div>
+      <div class="stat" style="animation-delay:1.4s"><b data-count="0" id="cvQ">0</b><small>DI CHECKPOINTS</small></div>
+      <div class="stat" style="animation-delay:1.55s"><b data-count="9">0</b><small>ALCOA+ PRINCIPLES</small></div>
+    </div>
+    <div class="chipsC"><span>📘 BMR / BPR</span><span>📄 SOPs &amp; forms</span><span>☑️ Checklists &amp; logbooks</span><span>🧪 STP · Spec · TDS</span><span>⚑ Risk-ranked gaps</span><span>✓ Auto action plan</span><span>⤓ PDF report</span></div>
+    <button class="cta" id="coverGo">Start assessment <span class="arr">→</span></button>
+    <div class="hint">Click anywhere or press Enter to begin</div>
+  </div>
+  <div class="foot">QMS Compass · Regulatory references are indicative and must be verified by QA before GxP use</div>
+</div>
+
+<div class="app">
+  <aside class="side">
+    <div class="brand" id="brandHome" title="Show cover page"><div style="width:40px;height:40px"><svg viewBox="0 0 120 120" class="pcLogo sm" aria-label="QMS Compass logo"><defs>
+<linearGradient id="pcgs1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1baf7a"/></linearGradient>
+<linearGradient id="pcNs1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#d03b3b"/></linearGradient>
+<linearGradient id="pcSs1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f1fc"/><stop offset="1" stop-color="#9ec5f4"/></linearGradient></defs>
+<circle cx="60" cy="60" r="56" fill="none" stroke="url(#pcgs1)" stroke-width="4"/>
+<circle cx="60" cy="60" r="46" fill="none" stroke="url(#pcgs1)" stroke-width="1.2" stroke-dasharray="2 5" class="pcSpin"/>
+<g fill="url(#pcgs1)" opacity=".9"><path d="M60 8 l4 10 h-8z"/><path d="M60 112 l4 -10 h-8z"/><path d="M8 60 l10 -4 v8z"/><path d="M112 60 l-10 -4 v8z"/></g>
+<g class="pcNeedle"><path d="M60 20 L69 60 L51 60 Z" fill="url(#pcNs1)"/><path d="M60 100 L69 60 L51 60 Z" fill="url(#pcSs1)"/>
+<rect x="53" y="53" width="14" height="14" rx="7" fill="#fff"/><path d="M60 56 v8 M56 60 h8" stroke="#1baf7a" stroke-width="2.4" stroke-linecap="round"/></g></svg></div><div><b>QMS Compass</b><small>Document Lifecycle DI</small></div></div>
+    <nav class="nav" id="nav">
+      <a data-p="dash" class="on"><span class="ic">◧</span>Dashboard</a>
+      <a data-p="assess"><span class="ic">☑</span>Assessment<span class="cnt" id="navQ">0</span></a>
+      <a data-p="action"><span class="ic">✓</span>Action plan<span class="cnt" id="navA">0</span></a>
+      <a data-p="report"><span class="ic">⤓</span>Report</a>
+      <a data-p="setup"><span class="ic">⚙</span>Setup &amp; scope</a>
+      <a data-p="method"><span class="ic">ⓘ</span>Method &amp; scoring</a>
+    </nav>
+    <div class="foot">Aligned to PIC/S PI 041-1, MHRA GxP DI, WHO TRS 1033 Annex 4, EU GMP Ch.4 / Annex 11, 21 CFR 211 &amp; Part 11, ICH Q9(R1)/Q10. Verify references before GxP use.</div>
+  </aside>
+  <main>
+    <div class="top">
+      <div><h1 id="pgTitle">Dashboard</h1><div class="sub" id="pgSub"></div></div>
+      <div class="sp"></div>
+      <button class="btn" onclick="loadDemo()" title="Fill with realistic sample answers">✨ Demo data</button>
+      <button class="btn vio" onclick="openReport()">⤓ Generate report</button>
+      <button class="btn" onclick="exportCSV()">Export CSV</button>
+      <button class="btn" onclick="exportJSON()">Save</button>
+      <button class="btn" onclick="document.getElementById('imp').click()">Load</button>
+      <button class="btn" id="bReset" onclick="resetAll()">Reset</button>
+      <input type="file" id="imp" accept=".json" style="display:none" onchange="importJSON(event)">
+    </div>
+    <div class="wrap">
+
+<!-- DASHBOARD -->
+<section class="page on" id="p-dash">
+  <div class="grid ghero">
+    <div class="card hero" id="hero"></div>
+    <div class="kgrid" id="kpis"></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>Compliance score by document type</h3><p class="hint">Weighted score of answered checks. The dot shows the rating band.</p><div class="bars" id="dDT"></div></div>
+    <div class="card"><h3>Response distribution</h3><p class="hint">All checks across document types in scope</p><div class="donutWrap"><div class="viz" id="dDon"></div><div class="dl" id="dDonL"></div></div>
+      <h3 style="margin-top:18px">Action plan status</h3><p class="hint">Generated and manual actions</p><div class="donutWrap"><div class="viz" id="dAp"></div><div class="dl" id="dApL"></div></div></div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>Compliance score by lifecycle stage</h3><p class="hint">All document types combined</p><div class="bars" id="dST"></div></div>
+    <div class="card"><h3>Gaps by criticality &amp; document type</h3><p class="hint">Partial and non-compliant checks</p><div class="viz" id="dCrit"></div>
+      <div class="legend"><span><i style="background:#d03b3b"></i>Critical</span><span><i style="background:#ec835a"></i>Major</span><span><i style="background:#5fb4ff"></i>Minor</span></div></div>
+  </div>
+  <div class="card mt"><h3>Heat map: document type × lifecycle stage</h3><p class="hint">Score % per cell. ⚠ means a critical check is non-compliant. Click a row to open that assessment.</p><div style="overflow-x:auto" id="dHeat"></div>
+    <div class="legend"><span><i style="background:#0ca30c"></i>≥90 Satisfactory</span><span><i style="background:#fab219"></i>75–89 Needs improvement</span><span><i style="background:#ec835a"></i>50–74 Significant gaps</span><span><i style="background:#d03b3b"></i>&lt;50 Critical</span><span><i style="background:#e6eaf0"></i>Not assessed</span></div></div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>Key recommendations</h3><p class="hint">Generated automatically from the weakest stages and from gaps that recur across document types</p><div id="dRecs"></div></div>
+    <div class="card"><h3>Document type summary</h3><p class="hint">Rating and weakest stage for each type</p><div style="overflow-x:auto" id="dSum"></div></div>
+  </div>
+</section>
+
+<!-- ASSESSMENT -->
+<section class="page" id="p-assess">
+  <div id="aLanding">
+    <div class="dcards" id="dcards"></div>
+  </div>
+  <div id="aDetail" style="display:none"></div>
+</section>
+
+<!-- ACTION PLAN -->
+<section class="page" id="p-action">
+  <div class="card" style="margin-bottom:16px;background:linear-gradient(90deg,#efedfc,#e8f1fc);border-color:#dcd6fa">
+    <b>How the action plan works:</b> each check marked <b>Partial</b> or <b>Non-compliant</b> generates an action automatically. The suggested CAPA, priority, department and target date are filled in for you (P1 = 30 days, P2 = 60 days, P3 = 90 days from the assessment date). You can amend any field. Edited rows are tagged <span class="edited">✎ EDITED</span>, and <i>Reset</i> restores the suggestion. You can also add your own actions with <b>+ Add action</b>. Every action appears in the generated report.
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:16px" id="apK"></div>
+  <div class="card">
+    <div class="apbar">
+      <select id="fDT" onchange="renderAction()"></select>
+      <select id="fPr" onchange="renderAction()"><option value="">All priorities</option><option>P1</option><option>P2</option><option>P3</option></select>
+      <select id="fSt" onchange="renderAction()"><option value="">All statuses</option><option>Open</option><option>In Progress</option><option>Completed</option><option>Verified</option><option>Not Required</option><option value="OD">Overdue only</option></select>
+      <input type="text" id="fQ" placeholder="Search actions…" style="width:220px" oninput="renderAction()">
+      <span style="flex:1"></span>
+      <button class="btn grn" onclick="addManual()">+ Add action</button>
+    </div>
+    <div style="overflow-x:auto" id="apTbl"></div>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section class="page" id="p-report">
+  <div class="grid g2">
+    <div class="card hero" style="min-height:220px">
+      <div class="lbl">Assessment report</div>
+      <div style="font-size:24px;font-weight:800;margin:10px 0 6px;position:relative;z-index:1">Inspection-ready DI report with action plan</div>
+      <div style="opacity:.9;position:relative;z-index:1">The report includes a cover page, executive summary, score charts and heat map, document type summary, key recommendations, the full CAPA action plan with your edits, detailed findings and a sign-off block. Print it or save it as PDF, or download it as a standalone HTML file.</div>
+      <button class="btn" style="margin-top:16px;position:relative;z-index:1" onclick="openReport()">⤓ Generate report</button>
+    </div>
+    <div class="card"><h3>Report options</h3><p class="hint">Choose the sections to include</p>
+      <div style="display:flex;flex-direction:column;gap:9px" id="rOpts"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section class="page" id="p-setup">
+  <div class="card"><h3>Assessment details</h3><p class="hint">These details appear on the report cover</p><div class="fgrid" id="metaGrid"></div></div>
+  <div class="card mt"><h3>Document types in scope</h3><p class="hint">Each type gets the common lifecycle checks plus checks specific to that document type</p><div class="dtsel" id="dtSel"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="customName" placeholder="Add another document type (e.g., Master Formula Record, Validation Protocol)" style="max-width:520px"><button class="btn pri" onclick="addCustom()">+ Add document type</button></div>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section class="page" id="p-method">
+  <div class="grid g2">
+    <div class="card"><h3>Scoring</h3><p class="hint">Weighted by criticality</p>
+      <table><tr><th>Response</th><th>Score</th><th>Meaning</th></tr>
+      <tr><td><span class="status" style="background:#0ca30c">Compliant</span></td><td>100%</td><td>Requirement fully met, with objective evidence verified.</td></tr>
+      <tr><td><span class="status" style="background:#f59e0b">Partial</span></td><td>50%</td><td>Control exists but has gaps in procedure, implementation or evidence.</td></tr>
+      <tr><td><span class="status" style="background:#d03b3b">Non-compliant</span></td><td>0%</td><td>Control absent or ineffective.</td></tr>
+      <tr><td><span class="status" style="background:#8a96a3">N/A</span></td><td>Excluded</td><td>Not relevant. Justify in remarks.</td></tr></table>
+      <p>Weights: <span class="pill c3">Critical ×3</span> <span class="pill c2">Major ×2</span> <span class="pill c1">Minor ×1</span></p>
+      <p><b>Score</b> = Σ(weight × response score) ÷ Σ(weight of answered, non-N/A checks) × 100</p>
+      <table><tr><th>Band</th><th>Rating</th></tr>
+      <tr><td>≥ 90%</td><td><span class="status" style="background:#0ca30c">Satisfactory</span></td></tr>
+      <tr><td>75–89%</td><td><span class="status" style="background:#f0a000">Needs Improvement</span></td></tr>
+      <tr><td>50–74%</td><td><span class="status" style="background:#ec835a">Significant Gaps</span></td></tr>
+      <tr><td>&lt; 50%</td><td><span class="status" style="background:#d03b3b">Critical</span></td></tr></table>
+      <h3 style="margin-top:16px">Action priority rules</h3>
+      <table><tr><th>Priority</th><th>Rule</th><th>Default target</th></tr>
+      <tr><td><span class="prio p1">P1 Immediate</span></td><td>Critical check, Non-compliant</td><td>30 days</td></tr>
+      <tr><td><span class="prio p2">P2 High</span></td><td>Critical check Partial, or Major check Non-compliant</td><td>60 days</td></tr>
+      <tr><td><span class="prio p3">P3 Routine</span></td><td>All other gaps</td><td>90 days</td></tr></table>
+    </div>
+    <div class="card"><h3>Lifecycle stages</h3><p class="hint">Checks in each stage</p><div id="mStages"></div>
+      <h3 style="margin-top:16px">ALCOA+</h3>
+      <table>
+      <tr><td><b>A</b>ttributable</td><td>Who did it and when; signatures traceable to individuals</td></tr>
+      <tr><td><b>L</b>egible</td><td>Readable and permanent</td></tr>
+      <tr><td><b>C</b>ontemporaneous</td><td>Recorded when performed</td></tr>
+      <tr><td><b>O</b>riginal</td><td>First capture or verified true copy</td></tr>
+      <tr><td><b>A</b>ccurate</td><td>Error-free; changes justified</td></tr>
+      <tr><td>Complete</td><td>All data, including repeats and metadata</td></tr>
+      <tr><td>Consistent</td><td>Chronological, consistent date/time</td></tr>
+      <tr><td>Enduring</td><td>Durable for the retention period</td></tr>
+      <tr><td>Available</td><td>Retrievable for review and inspection</td></tr></table>
+    </div>
+  </div>
+</section>
+    </div>
+  </main>
+</div>
+
+<div class="sheet-ov" id="sheetOv">
+  <div class="sheet">
+    <div class="sheet-bar"><b>📄 Report preview</b><span class="sp"></span>
+      <button class="btn grn sm" onclick="window.print()">🖨 Print / Save PDF</button>
+      <button class="btn sm" onclick="downloadReport()">⤓ Download HTML</button>
+      <button class="btn sm" onclick="closeReport()">✕ Close</button></div>
+    <div id="reportDoc"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STAGES=[
+ {id:'GOV',name:'Governance, QRM & Training',desc:'Data governance framework, risk assessment, roles and training for the document type.'},
+ {id:'CRE',name:'Creation & Template Design',desc:'Document drafting, numbering, versioning, template design and source traceability.'},
+ {id:'APR',name:'Review & Approval',desc:'Technical and QA review, approval signatures, effective date control.'},
+ {id:'ISS',name:'Issuance & Distribution',desc:'Controlled issuance, distribution, reconciliation, withdrawal of superseded copies.'},
+ {id:'EXE',name:'Execution & Recording (ALCOA+)',desc:'Good documentation practices during use, raw data capture, corrections, verification.'},
+ {id:'REV',name:'Review of Completed Records',desc:'Second-person and QA review of executed records, raw data and audit trails.'},
+ {id:'CHG',name:'Change Control & Periodic Review',desc:'Revision via change control, periodic review, alignment to regulatory filings.'},
+ {id:'RET',name:'Retention, Archival & Retrieval',desc:'Retention periods, secure archives, electronic backup, true copies, retrieval.'},
+ {id:'DES',name:'Retirement & Destruction',desc:'Obsolescence and authorised destruction at end of retention.'},
+ {id:'MON',name:'Monitoring & Continual Improvement',desc:'Self-inspection, DI metrics, trending, CAPA and management review.'}
+];
+
+const COMMON=[
+ // GOV
+ {id:'GOV-01',st:'GOV',w:2,q:'An approved document management / data governance SOP defines the full lifecycle for this document type: creation, review, approval, issuance, use, review, revision, archival, retrieval and destruction.',ref:'PIC/S PI 041-1; EU GMP Ch.4; ICH Q10',rec:'Establish or revise the document management SOP so it covers every lifecycle stage for this document type, with clear responsibilities and records for each step.'},
+ {id:'GOV-02',st:'GOV',w:2,q:'A data criticality / data integrity risk assessment has been performed for this document type. Controls are proportionate to risk (ICH Q9(R1)).',ref:'ICH Q9(R1); MHRA GxP DI 2018; WHO TRS 1033 Annex 4',rec:'Perform and document a DI risk assessment (e.g., FMEA or data-flow mapping) for this document type. Identify critical data and vulnerable points, and define risk-based controls.'},
+ {id:'GOV-03',st:'GOV',w:2,q:'Roles and responsibilities (author, reviewer, approver, document control/QA, user, archivist) are defined, with appropriate segregation of duties.',ref:'PIC/S PI 041-1; EU GMP Ch.2',rec:'Define and document lifecycle roles in a RACI matrix. Ensure no one can create, approve and issue the same document alone.'},
+ {id:'GOV-04',st:'GOV',w:2,q:'Users, reviewers and approvers are trained on GDP/ALCOA+ and on this document type\'s procedure. Training records and effectiveness checks are available.',ref:'EU GMP Ch.2; 21 CFR 211.25',rec:'Run targeted GDP/ALCOA+ training with effectiveness assessment (quiz, on-the-job evaluation). Add refresher training at defined intervals and after DI incidents.'},
+ // CRE
+ {id:'CRE-01',st:'CRE',w:3,q:'Each document has a unique identification number and version/revision number, assigned and controlled by a defined system (master list / index).',ref:'EU GMP Ch.4 (4.3); 21 CFR 211.100',rec:'Implement a controlled numbering and versioning convention, and keep a current master list showing status (draft / effective / superseded).'},
+ {id:'CRE-02',st:'CRE',w:2,q:'The template design supports ALCOA+: adequate space for entries, units of measure, clear prompts, "Done by / Checked by" with date and time, and no ambiguous fields.',ref:'PIC/S PI 041-1 (paper records design); WHO TRS 1033 Annex 4',rec:'Redesign templates with DI-by-design principles: pre-defined fields with units, signature and date for each critical step, space for remarks, and pre-printed limits where relevant.'},
+ {id:'CRE-03',st:'CRE',w:3,q:'Content is traceable to approved source documents (e.g., MFR, registered dossier, specification, validated method, equipment SOP), and is verified during drafting.',ref:'EU GMP Ch.4; 21 CFR 211.186',rec:'Add a source traceability check to the drafting/review checklist (dossier/MFR/method cross-reference) and document the verification.'},
+ {id:'CRE-04',st:'CRE',w:2,q:'Each page carries the document number, version, effective date and "Page x of y" (plus batch/AR number on executed records).',ref:'EU GMP Ch.4; PIC/S PI 041-1',rec:'Revise the header/footer of the template to include document number, version, effective date and page x of y, so pages cannot be substituted or lost undetected.'},
+ {id:'CRE-05',st:'CRE',w:2,q:'Editable master and draft files are stored in an access-controlled, backed-up location (EDMS or restricted server), not on personal drives or desktops.',ref:'EU GMP Annex 11; PIC/S PI 041-1',rec:'Move editable masters to an EDMS or restricted folder with role-based access, version history and backup. Remove local copies.'},
+ // APR
+ {id:'APR-01',st:'APR',w:3,q:'The document is technically reviewed by an SME and approved by QA before use. Reviewer and approver signatures with dates are documented.',ref:'EU GMP Ch.4 (4.3); 21 CFR 211.100(a)',rec:'Enforce mandatory SME review and QA approval before effective date. Verify through the document workflow or an approval page; treat unapproved use as a deviation.'},
+ {id:'APR-02',st:'APR',w:3,q:'Where electronic signatures are used, they are unique, linked to the record, show name, date/time and meaning, and the system is validated (Part 11 / Annex 11).',ref:'21 CFR Part 11; EU GMP Annex 11',rec:'Validate the EDMS e-signature functionality. Ensure signature manifestation (name, date/time, meaning) and signature-record linking, and control unique user IDs and passwords.'},
+ {id:'APR-03',st:'APR',w:2,q:'The effective date is set after training is complete, and the document is not used before its effective date.',ref:'EU GMP Ch.4; 21 CFR 211.25',rec:'Link the effective date to training completion through the document/training system. Verify training status before release.'},
+ // ISS
+ {id:'ISS-01',st:'ISS',w:3,q:'Issuance is controlled by QA / document cell. An issuance register records the unique control/serial number, document and version, quantity, issued to, issued by and date.',ref:'PIC/S PI 041-1; WHO TRS 1033 Annex 4; MHRA GxP DI',rec:'Implement a controlled issuance register (preferably electronic) with unique serial numbers for every copy issued, and restrict issuance to QA/document control.'},
+ {id:'ISS-02',st:'ISS',w:3,q:'Controlled copies are distinguishable (e.g., "Controlled Copy" stamp, coloured paper, watermark, unique number). Unauthorised photocopying is prevented and detectable.',ref:'PIC/S PI 041-1',rec:'Introduce secure copy identification (coloured paper / watermark / QA stamp with serial number) and prohibit photocopying of controlled blank documents.'},
+ {id:'ISS-03',st:'ISS',w:3,q:'All issued copies are reconciled (used, returned, cancelled, damaged). Missing copies are investigated.',ref:'PIC/S PI 041-1; MHRA GxP DI',rec:'Perform periodic and per-issue reconciliation of issued copies. Raise a deviation for any unreconciled copy and assess the potential for data manipulation (e.g., rewritten records).'},
+ {id:'ISS-04',st:'ISS',w:3,q:'Superseded and obsolete versions are withdrawn from point of use when the new version becomes effective, with retrieval documented.',ref:'EU GMP Ch.4 (4.5); 21 CFR 211.100',rec:'Define a withdrawal process with a retrieval checklist. Do periodic shop-floor and lab walkthroughs to confirm no obsolete versions are in use.'},
+ {id:'ISS-05',st:'ISS',w:3,q:'Blank forms and templates cannot be accessed or printed freely. Printing from electronic systems is controlled, e.g., EDMS print control with unique numbers.',ref:'PIC/S PI 041-1; FDA DI Q&A 2018',rec:'Restrict access to blank templates (read-only PDF, print control with unique numbering) to prevent uncontrolled reproduction and testing into compliance.'},
+ // EXE
+ {id:'EXE-01',st:'EXE',w:3,q:'Entries are made contemporaneously, at the time of the activity, by the person performing it. No back-dating or pre-recording.',ref:'ALCOA+; 21 CFR 211.100(b); EU GMP Ch.4',rec:'Reinforce contemporaneous recording through training and supervision. Place records at the point of use and run gemba checks for back-dating or pre-filling.'},
+ {id:'EXE-02',st:'EXE',w:3,q:'Entries use permanent indelible ink. No pencil, correction fluid or overwriting. Corrections are a single line strike-through, legible original, reason, sign and date.',ref:'EU GMP Ch.4 (4.7, 4.9); WHO TRS 1033 Annex 4',rec:'Enforce GDP correction rules, remove correction fluid and pencils from GMP areas, and trend GDP errors by area and person.'},
+ {id:'EXE-03',st:'EXE',w:2,q:'Unused fields and blank spaces are struck through or marked "N/A", with sign and date, to prevent later entries.',ref:'PIC/S PI 041-1; WHO TRS 1033 Annex 4',rec:'Add the "strike-through unused space" requirement to the GDP SOP and the review checklist. Check it during record review.'},
+ {id:'EXE-04',st:'EXE',w:2,q:'A current specimen signature / initials register is kept so every signature and initial can be attributed to an individual.',ref:'ALCOA+ (Attributable); EU GMP Ch.4',rec:'Maintain and periodically update a specimen signature register, including departed staff (kept for the retention period).'},
+ {id:'EXE-05',st:'EXE',w:3,q:'Raw data and attachments (instrument printouts, labels, weighing slips, thermal prints) are attached, signed, dated and cross-referenced. Thermal or fading prints are kept as verified true copies.',ref:'PIC/S PI 041-1; MHRA GxP DI (true copy)',rec:'Define an attachment and true-copy procedure (signed, dated, cross-referenced, verified copies of thermal paper) and include it in record review.'},
+ {id:'EXE-06',st:'EXE',w:3,q:'Recording on scrap paper, sticky notes, unofficial notebooks or uncontrolled sheets is prohibited, and the ban is monitored.',ref:'FDA DI Q&A 2018; MHRA GxP DI',rec:'Prohibit unofficial recording in the SOP, provide controlled forms for every activity, and include checks for loose papers in self-inspections.'},
+ {id:'EXE-07',st:'EXE',w:1,q:'Clocks in GMP areas and instruments are synchronised and the date/time format is standardised (e.g., DD-MMM-YYYY, 24-hour).',ref:'ALCOA+ (Consistent); EU GMP Annex 11',rec:'Synchronise clocks to a reference time source (NTP for systems), verify wall clocks periodically, and standardise date/time formats in the GDP SOP.'},
+ {id:'EXE-08',st:'EXE',w:3,q:'Critical steps and data entries (e.g., weighing, calculations, critical parameters) are independently verified by a second person, and the verification is recorded.',ref:'EU GMP Ch.4; 21 CFR 211.101(c)/(d)',rec:'Identify critical steps by risk assessment and require documented, contemporaneous second-person verification ("checked by") for each.'},
+ // REV
+ {id:'REV-01',st:'REV',w:3,q:'Completed records are reviewed by the reviewer and QA for completeness, accuracy and GDP compliance, including all raw data and attachments, before approval/release.',ref:'21 CFR 211.192; EU GMP Ch.1 & Ch.4',rec:'Ensure documented review of 100% of executed records, including raw data and attachments, before QA approval/disposition.'},
+ {id:'REV-02',st:'REV',w:2,q:'A defined review checklist and criteria exist (what to check, acceptance criteria), with defined review timelines.',ref:'PIC/S PI 041-1',rec:'Introduce a record review checklist covering GDP, calculations, limits, attachments, deviations and audit trails, with defined review time limits.'},
+ {id:'REV-03',st:'REV',w:3,q:'Discrepancies and deviations found during review are documented, investigated and linked to the record. Suspected DI breaches go through a defined escalation process.',ref:'EU GMP Ch.1 & Ch.8; MHRA GxP DI',rec:'Link review findings to the deviation/CAPA system and define a DI breach escalation and investigation process, including root cause and impact on other records.'},
+ {id:'REV-04',st:'REV',w:3,q:'Where data comes from computerised systems (hybrid records), audit trails and electronic raw data are reviewed alongside the paper record, using a risk-based audit trail review.',ref:'EU GMP Annex 11 (9); PIC/S PI 041-1; FDA DI Q&A',rec:'Define audit trail review procedures (what, when, by whom) for each system feeding the record. Reconcile paper entries against electronic data and document the review.'},
+ // CHG
+ {id:'CHG-01',st:'CHG',w:3,q:'Revisions are made through change control, with impact assessment (training, related documents, validation, regulatory) and a revision history summary.',ref:'ICH Q10; EU GMP Ch.4; 21 CFR 211.100',rec:'Route every revision through change control with documented impact assessment, and keep a revision history table in each document.'},
+ {id:'CHG-02',st:'CHG',w:2,q:'A periodic review frequency is defined (e.g., every 2–3 years) and met, with an overdue tracking mechanism.',ref:'EU GMP Ch.4 (4.5)',rec:'Define the periodic review frequency, track due dates on the master list/EDMS dashboard, and escalate overdue documents to QA management.'},
+ {id:'CHG-03',st:'CHG',w:2,q:'When registered or master data changes (dossier, pharmacopoeia, MFR, specification), all affected documents are identified and updated consistently.',ref:'ICH Q10; ICH Q12',rec:'Keep a document linkage matrix (dossier ↔ MFR ↔ BMR/BPR ↔ Spec ↔ STP ↔ TDS) so related documents are updated together.'},
+ // RET
+ {id:'RET-01',st:'RET',w:3,q:'Retention periods are defined per regulatory requirements (e.g., at least 1 year after batch expiry, or 5 years after QP certification, whichever is longer; longer for specific records) and applied.',ref:'EU GMP Ch.4 (4.10–4.12); 21 CFR 211.180',rec:'Define a retention schedule by document type that meets all applicable market requirements, and label archived records with their retention date.'},
+ {id:'RET-02',st:'RET',w:2,q:'The archive is secure: restricted access, protection against fire, water, pests and degradation, and environmental monitoring where needed.',ref:'PIC/S PI 041-1; WHO TRS 1033 Annex 4',rec:'Upgrade archive controls: restricted access, fire suppression/fire-proof cabinets, pest control, temperature/humidity monitoring, and an archivist role.'},
+ {id:'RET-03',st:'RET',w:2,q:'Archive movements (deposit, retrieval, return) are logged and records can be retrieved promptly for inspection.',ref:'ALCOA+ (Available); EU GMP Ch.4',rec:'Keep an archive index and an in/out register, and run a periodic retrieval-time challenge (e.g., a record retrieved within 1 working day).'},
+ {id:'RET-04',st:'RET',w:3,q:'Electronic and scanned records are backed up, with tested restoration. Any scanning / true-copy process is validated and verified before original paper is destroyed.',ref:'EU GMP Annex 11 (7, 17); 21 CFR 211.68; MHRA GxP DI',rec:'Validate backup/restore and scanning (true copy) processes, test restoration periodically, and keep originals until the true copy is verified.'},
+ // DES
+ {id:'DES-01',st:'DES',w:2,q:'Records are destroyed after their retention period only through an approved procedure, with QA authorisation and a destruction record (what, when, how, by whom).',ref:'EU GMP Ch.4; PIC/S PI 041-1',rec:'Establish a destruction procedure requiring QA approval, a destruction list and a witnessed, certified destruction record.'},
+ {id:'DES-02',st:'DES',w:1,q:'Records under legal hold, investigation, complaint, recall or regulatory query are excluded from destruction.',ref:'EU GMP Ch.4; Good practice',rec:'Add a legal hold / investigation check to the destruction authorisation step.'},
+ // MON
+ {id:'MON-01',st:'MON',w:2,q:'Periodic self-inspections / DI audits of documentation practices are performed for this document type, with GDP errors trended and CAPA tracked.',ref:'EU GMP Ch.9; ICH Q10',rec:'Include document lifecycle and GDP checks in the self-inspection programme. Trend GDP/DI findings by area and document type, and track CAPA effectiveness.'},
+ {id:'MON-02',st:'MON',w:1,q:'DI metrics (e.g., GDP error rate, unreconciled copies, overdue reviews, late entries) are reported in management review, and a speak-up / open reporting culture is promoted.',ref:'ICH Q10; PIC/S PI 041-1 (DI culture)',rec:'Define DI KPIs for documentation, review them in management review, and launch DI culture initiatives such as open reporting without blame and leadership gemba.'}
+];
+
+const SPEC={
+ BMR:[
+  {id:'BMR-01',st:'CRE',w:3,q:'The BMR is generated from the current approved Master Formula / Master Production Record, and the batch-specific copy is verified against the master before issue.',ref:'21 CFR 211.186 / 211.188; EU GMP Ch.4 (4.20)',rec:'Generate the BMR from the controlled master (preferably electronically). Verify that the issued copy matches the master (version, pages) and document the check.'},
+  {id:'BMR-02',st:'ISS',w:3,q:'The BMR is issued against a unique batch number, with the number of pages recorded at issue and reconciled at completion. Additional pages are controlled and serially numbered.',ref:'PIC/S PI 041-1; WHO TRS 1033 Annex 4',rec:'Record total pages at issuance, control supplementary sheets with unique numbers, and reconcile all pages before QA review.'},
+  {id:'BMR-03',st:'EXE',w:3,q:'Dispensing, in-process results, critical process parameters and equipment data are recorded with links to their source (balance prints, equipment printouts / PLC/SCADA data).',ref:'21 CFR 211.188(b); EU GMP Ch.4 (4.20)',rec:'Make sure every critical entry is backed by original instrument data attached or referenced. Review electronic equipment data (PLC/SCADA/HMI) and alarms against the BMR.'},
+  {id:'BMR-04',st:'EXE',w:3,q:'Line clearance, equipment cleaning status and room / equipment identification are recorded and verified before each stage.',ref:'EU GMP Ch.5; 21 CFR 211.130',rec:'Include line clearance and cleaning status checks with second-person verification at each stage start.'},
+  {id:'BMR-05',st:'REV',w:3,q:'Yield and material reconciliation calculations are verified, and out-of-limit yields are investigated before batch disposition.',ref:'21 CFR 211.103 / 211.192',rec:'Add independent calculation verification and mandatory investigation of yields outside limits as a condition of release.'}
+ ],
+ BPR:[
+  {id:'BPR-01',st:'ISS',w:3,q:'Issuance of printed packaging materials (labels, cartons, leaflets) is documented. Used, returned, destroyed and rejected quantities are reconciled against defined limits.',ref:'21 CFR 211.125; EU GMP Ch.5 (5.56)',rec:'Implement documented reconciliation of printed packaging materials, with limits and investigation of discrepancies before batch release.'},
+  {id:'BPR-02',st:'EXE',w:3,q:'Specimens of coded / overprinted materials (batch number, Mfg/Exp date, price, serialisation) are attached and verified at start-up and at intervals.',ref:'EU GMP Ch.5 (5.52); 21 CFR 211.130',rec:'Attach signed specimens of printed packaging at line start, during the run and at the end, and verify against the BPR and approved artwork.'},
+  {id:'BPR-03',st:'EXE',w:3,q:'On-line checks (vision systems, checkweighers, code readers, serialisation) are challenged and recorded, and rejects are accounted for.',ref:'EU GMP Ch.5; Annex 11',rec:'Document challenge tests for on-line detection systems at defined frequency, and review electronic reject and audit data against the BPR.'},
+  {id:'BPR-04',st:'EXE',w:3,q:'Line clearance between batches and products is recorded and verified by a second person / QA.',ref:'EU GMP Ch.5 (5.45)',rec:'Enforce documented line clearance with independent verification, using a checklist specific to the packaging line.'}
+ ],
+ SOP:[
+  {id:'SOP-01',st:'APR',w:2,q:'"Read and understood" training is completed for all affected staff before the SOP effective date, and training records are traceable to the SOP version.',ref:'21 CFR 211.25; EU GMP Ch.2',rec:'Link SOP release to training completion in the LMS. Block effective dates until a defined proportion of affected staff are trained.'},
+  {id:'SOP-02',st:'CRE',w:2,q:'The SOP format follows a standard template (purpose, scope, responsibilities, procedure, references, annexures, revision history), and annexures/formats are controlled with their own numbers.',ref:'EU GMP Ch.4 (4.29)',rec:'Standardise the SOP template and assign controlled numbers to all annexures and formats referenced in SOPs.'},
+  {id:'SOP-03',st:'ISS',w:2,q:'Controlled copies are available at point of use, and the SOP master index is current and accessible.',ref:'EU GMP Ch.4',rec:'Keep a live SOP index and confirm point-of-use availability during gemba walks and self-inspections.'},
+  {id:'SOP-04',st:'RET',w:2,q:'Superseded SOP versions are archived with full history so the procedure effective on any past date can be reconstructed.',ref:'EU GMP Ch.4 (4.5, 4.10)',rec:'Archive all superseded versions with their effective periods, so the SOP in force on any given date can be retrieved.'}
+ ],
+ FORM:[
+  {id:'FRM-01',st:'CRE',w:2,q:'Each form/format is numbered and linked to its parent SOP, with version control aligned to the SOP revision.',ref:'EU GMP Ch.4',rec:'Use a numbering convention that links each format to its parent SOP (e.g., SOP-QA-001/F01-02), and revise formats under change control.'},
+  {id:'FRM-02',st:'ISS',w:3,q:'Forms used to record GMP data are issued with unique serial numbers and fully reconciled (issued vs used, cancelled, returned).',ref:'PIC/S PI 041-1; FDA DI Q&A 2018',rec:'Serially number every issued GMP form and reconcile regularly. Investigate any missing or duplicate serial numbers.'},
+  {id:'FRM-03',st:'EXE',w:2,q:'Completed forms are filed or linked to the related record (batch, equipment, AR number) so they can be traced and retrieved.',ref:'ALCOA+ (Complete, Available)',rec:'Define filing / linkage rules (batch number, equipment ID, AR number) for completed forms, and verify during review.'}
+ ],
+ CHK:[
+  {id:'CHK-01',st:'CRE',w:2,q:'Checklist items are derived from and aligned with the governing SOP or requirement, and verified at each revision.',ref:'EU GMP Ch.4',rec:'Cross-reference each checklist item to its source requirement and verify alignment when either document changes.'},
+  {id:'CHK-02',st:'EXE',w:2,q:'The meaning of tick marks / Yes-No / OK is defined, and actual values are recorded wherever a measurement is involved (not just a tick).',ref:'PIC/S PI 041-1; ALCOA+ (Accurate)',rec:'Replace ticks with actual observed values for measurable parameters, and define the meaning of each response option in the template.'},
+  {id:'CHK-03',st:'EXE',w:3,q:'Each checklist completion is signed and dated by the performer and, where critical, verified by a second person. Pre-ticking is prohibited.',ref:'ALCOA+ (Attributable, Contemporaneous)',rec:'Require signature, date and time for each checklist completion, and independent verification for critical checks. Monitor for pre-ticking.'}
+ ],
+ LOG:[
+  {id:'LOG-01',st:'ISS',w:3,q:'Logbooks are bound (or controlled loose-leaf), with pre-numbered pages, and issued with a unique logbook number linked to equipment, area or instrument.',ref:'PIC/S PI 041-1; WHO TRS 1033 Annex 4',rec:'Use bound, pre-paginated logbooks issued by QA with unique numbers, and keep a logbook issuance register.'},
+  {id:'LOG-02',st:'EXE',w:3,q:'Entries are chronological with no blank lines or pages left between entries. Unused space at closure is struck through.',ref:'ALCOA+ (Consistent, Complete)',rec:'Enforce chronological entries without gaps, strike through unused space, and verify chronology against electronic data (e.g., instrument sequence logs) during review.'},
+  {id:'LOG-03',st:'RET',w:2,q:'Completed logbooks are closed, reviewed and archived, and a new logbook is issued with a reference to the previous one.',ref:'EU GMP Ch.4',rec:'Define a logbook closure process with QA review, archival and continuity reference (previous/next logbook number).'},
+  {id:'LOG-04',st:'REV',w:2,q:'Equipment / instrument usage logbooks are periodically reconciled against electronic system logs (e.g., HPLC injection sequences, equipment run-time logs).',ref:'MHRA GxP DI; FDA DI Q&A 2018',rec:'Periodically reconcile usage logbooks with electronic system logs to detect unrecorded activities such as trial injections.'}
+ ],
+ STP:[
+  {id:'STP-01',st:'CRE',w:3,q:'The STP is traceable to the approved specification and to a validated/verified analytical method (pharmacopoeial or in-house), with validation report reference.',ref:'21 CFR 211.160 / 211.165(e); EU GMP Ch.6; ICH Q2(R2)',rec:'Reference the validation/verification report in each STP and confirm that method parameters match the validated conditions.'},
+  {id:'STP-02',st:'CRE',w:2,q:'The STP defines system suitability criteria, calculation formulae, rounding rules, reporting format and conditions for retest or reprocessing.',ref:'EU GMP Ch.6; FDA OOS Guidance',rec:'Include system suitability, calculation, rounding and reporting rules, and explicitly prohibit unjustified reprocessing or retesting.'},
+  {id:'STP-03',st:'CHG',w:2,q:'Pharmacopoeial updates are monitored and STPs are revised within defined timelines.',ref:'EU GMP Ch.6; ICH Q10',rec:'Implement a pharmacopoeia surveillance process with impact assessment and a timeline for STP revision before official dates.'},
+  {id:'STP-04',st:'APR',w:2,q:'Analysts are trained and qualified on the STP before performing GMP testing.',ref:'21 CFR 211.25; EU GMP Ch.6',rec:'Complete and document analyst qualification on each STP (e.g., a successful run) before independent GMP testing.'}
+ ],
+ SPEC:[
+  {id:'SPC-01',st:'CRE',w:3,q:'The specification aligns with the registered dossier / pharmacopoeia, including tests, limits and references, and the alignment is verified at each revision.',ref:'EU GMP Ch.4 (4.13–4.16); ICH Q6A',rec:'Perform and document a dossier-to-specification comparison at creation and at every revision, with RA sign-off.'},
+  {id:'SPC-02',st:'CHG',w:2,q:'Specification versions are linked to the corresponding STP and TDS versions, and they are revised together.',ref:'ICH Q10',rec:'Keep a linkage matrix between Specification, STP and TDS, and revise linked documents under a single change control.'}
+ ],
+ TDS:[
+  {id:'TDS-01',st:'ISS',w:3,q:'TDS / analytical worksheets are issued serially against a specific sample / AR number, with issuance and reconciliation records. Reissue is justified and approved by QA.',ref:'PIC/S PI 041-1; FDA DI Q&A 2018; MHRA GxP DI',rec:'Issue TDS against a specific AR number with unique serial numbers. Require QA-approved justification for any reissue, to prevent "testing into compliance".'},
+  {id:'TDS-02',st:'EXE',w:3,q:'Weights, instrument IDs, column/reagent/standard details, observations and results are recorded contemporaneously, with original instrument printouts / electronic data references.',ref:'21 CFR 211.194(a); EU GMP Ch.6',rec:'Make sure the TDS captures all metadata (instrument ID, standard/reagent lot, column ID, sequence/run ID) and is cross-referenced to the original electronic data.'},
+  {id:'TDS-03',st:'REV',w:3,q:'Review of the TDS includes the electronic data (CDS / instrument software) and the audit trail, covering injections, integration changes, reprocessing, aborted runs and deletions.',ref:'EU GMP Annex 11; PIC/S PI 041-1; FDA DI Q&A',rec:'Mandate second-person review of electronic raw data and audit trails for every test. Reconcile all injections and runs against the TDS and justify any manual integration.'},
+  {id:'TDS-04',st:'EXE',w:3,q:'Calculations use validated spreadsheets / LIMS / CDS, or manual calculations are independently verified.',ref:'21 CFR 211.68 / 211.194(a)(5); EU GMP Annex 11',rec:'Validate and lock calculation spreadsheets (version control, protected cells), or use LIMS/CDS calculations, with independent verification of manual ones.'},
+  {id:'TDS-05',st:'REV',w:3,q:'OOS / OOT and invalidated results are documented and investigated per procedure. No results are discarded without documented scientific justification.',ref:'FDA OOS Guidance (2022); EU GMP Ch.6 (6.35)',rec:'Make sure every OOS/OOT result is captured and investigated, and that all data (including invalidated runs) is retained and reported.'}
+ ],
+ PRT:[
+  {id:'PRT-01',st:'APR',w:3,q:'Protocols (validation, qualification, stability, study) are pre-approved before execution, with defined acceptance criteria.',ref:'EU GMP Annex 15; 21 CFR 211.100',rec:'Prohibit execution before protocol approval and verify approval dates against execution dates during review.'},
+  {id:'PRT-02',st:'EXE',w:3,q:'Executed protocols include all raw data and deviations, and reports accurately summarise all results, including failures.',ref:'EU GMP Annex 15; ALCOA+ (Complete)',rec:'Make sure reports trace to the raw data of the executed protocol, and that all deviations and failures are reported, not just favourable results.'}
+ ]
+};
+
+const DOCTYPES=[
+ {id:'BMR',name:'Batch Manufacturing Record (BMR)',hint:'Executed manufacturing batch records'},
+ {id:'BPR',name:'Batch Packaging Record (BPR)',hint:'Packaging batch records'},
+ {id:'SOP',name:'Standard Operating Procedures (SOP)',hint:'Procedures & work instructions'},
+ {id:'FORM',name:'Forms / Formats / Annexures',hint:'SOP-linked recording formats'},
+ {id:'CHK',name:'Checklists',hint:'Line clearance, review, cleaning checklists'},
+ {id:'LOG',name:'Logbooks / Registers',hint:'Equipment, instrument, area logbooks'},
+ {id:'STP',name:'Standard Test Procedure (STP)',hint:'Analytical test methods'},
+ {id:'SPEC',name:'Specifications',hint:'RM, PM, intermediate, FP specifications'},
+ {id:'TDS',name:'Test Data Sheet (TDS) / Analytical Worksheet',hint:'Executed analytical raw data records'},
+ {id:'PRT',name:'Protocols & Reports',hint:'Validation, qualification, stability'}
+];
+
+const META_FIELDS=[
+ ['site','Site / Facility'],['dept','Department(s) in scope'],['ref','Assessment Reference No.'],
+ ['assessor','Lead Assessor'],['team','Assessment Team'],['date','Assessment Date','date'],
+ ['scope','Scope / Systems covered (paper, hybrid, EDMS, LIMS, CDS…)'],['auditee','Auditee / Area Owner']
+];
+
+
+const LOGO_RPT='<svg viewBox="0 0 120 120" width="64" height="64" aria-label="QMS Compass logo"><defs><linearGradient id="pcgrpt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset="1" stop-color="#1baf7a"/></linearGradient><linearGradient id="pcNrpt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#d03b3b"/></linearGradient><linearGradient id="pcSrpt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f1fc"/><stop offset="1" stop-color="#9ec5f4"/></linearGradient></defs><circle cx="60" cy="60" r="56" fill="none" stroke="url(#pcgrpt)" stroke-width="4"/><circle cx="60" cy="60" r="46" fill="none" stroke="url(#pcgrpt)" stroke-width="1.2" stroke-dasharray="2 5"/><g fill="url(#pcgrpt)" opacity=".9"><path d="M60 8 l4 10 h-8z"/><path d="M60 112 l4 -10 h-8z"/><path d="M8 60 l10 -4 v8z"/><path d="M112 60 l-10 -4 v8z"/></g><g><path d="M60 20 L69 60 L51 60 Z" fill="url(#pcNrpt)"/><path d="M60 100 L69 60 L51 60 Z" fill="url(#pcSrpt)"/><rect x="53" y="53" width="14" height="14" rx="7" fill="#fff"/><path d="M60 56 v8 M56 60 h8" stroke="#1baf7a" stroke-width="2.4" stroke-linecap="round"/></g></svg>';
+
+
+/* ===== STYLE MAPS ===== */
+const DTS={
+ BMR:{a:'#2a78d6',b:'#3a3fb8',em:'🏭'},BPR:{a:'#0f9b8e',b:'#1baf7a',em:'📦'},SOP:{a:'#7b5cf0',b:'#a04fd8',em:'📘'},
+ FORM:{a:'#f08a24',b:'#ec5f5f',em:'📝'},CHK:{a:'#e0457b',b:'#b83a9e',em:'☑️'},LOG:{a:'#1baf7a',b:'#0a7d55',em:'📒'},
+ STP:{a:'#3a5fd0',b:'#5fb4ff',em:'🧪'},SPEC:{a:'#0aa2c0',b:'#2a78d6',em:'📐'},TDS:{a:'#d03b3b',b:'#ff7a59',em:'🔬'},PRT:{a:'#d99a00',b:'#f0a000',em:'📑'}};
+const CUSTOM_PAL=[['#5b6b8c','#2a3d66'],['#8e44ad','#5b3fc4'],['#16a085','#0f8a68'],['#c0392b','#8e2a20']];
+function sty(d){if(DTS[d.id])return DTS[d.id];const i=S.custom.findIndex(x=>x.id===d.id);const p=CUSTOM_PAL[Math.max(0,i)%4];return{a:p[0],b:p[1],em:'🗂️'}}
+const STC=['#2a78d6','#7b5cf0','#a04fd8','#e0457b','#f08a24','#fab219','#1baf7a','#0f9b8e','#0aa2c0','#3a5fd0'];
+const DEPT={BMR:'Production',BPR:'Packaging',SOP:'QA – Documentation',FORM:'QA – Documentation',CHK:'QA / User dept.',LOG:'User dept. / QA',STP:'Quality Control',SPEC:'Quality Control',TDS:'Quality Control',PRT:'Validation / QA'};
+
+/* ===== STATE ===== */
+const KEY='qms-compass-dlc-v1';
+function blank(){const s={meta:{},active:{},custom:[],resp:{},ap:{},manual:[],ropt:{cov:1,exec:1,charts:1,sum:1,recs:1,ap:1,find:1,full:0,sig:1}};DOCTYPES.forEach(d=>s.active[d.id]=true);return s}
+let S=blank();
+try{const x=localStorage.getItem(KEY)||localStorage.getItem('DLC_DI_TOOL_v1');if(x)S=Object.assign(blank(),JSON.parse(x));}catch(e){}
+let cur=null;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+function allTypes(){return DOCTYPES.concat(S.custom)}
+function activeTypes(){return allTypes().filter(d=>S.active[d.id])}
+function qsFor(id){return COMMON.concat(SPEC[id]||[])}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function R(dt,qid){return S.resp[dt+'|'+qid]||{}}
+const VAL={C:1,P:.5,N:0},CRIT={3:'Critical',2:'Major',1:'Minor'},RL={C:'Compliant',P:'Partial',N:'Non-compliant',NA:'N/A'};
+function shortName(d){return d.name.replace(/\s*\(.*\)/,'').replace('Standard Operating Procedures','SOPs').replace('Standard Test Procedure','STP').replace('Test Data Sheet','TDS').replace(' / Analytical Worksheet','')}
+function stName(id){return STAGES.find(s=>s.id===id).name}
+
+/* ===== SCORING ===== */
+function agg(list){let num=0,den=0,ans=0,c=0,p=0,n=0,na=0,crit=0,g={3:0,2:0,1:0};
+ list.forEach(([dt,q])=>{const r=R(dt,q.id).r;if(!r)return;ans++;if(r==='NA'){na++;return}
+  num+=q.w*VAL[r];den+=q.w;if(r==='C')c++;if(r==='P'){p++;g[q.w]++}if(r==='N'){n++;g[q.w]++;if(q.w===3)crit++}});
+ return{score:den?num/den*100:null,total:list.length,ans,c,p,n,na,crit,g}}
+function calc(dt,st){return agg(qsFor(dt).filter(q=>!st||q.st===st).map(q=>[dt,q]))}
+function overall(st){const l=[];activeTypes().forEach(d=>qsFor(d.id).forEach(q=>{if(!st||q.st===st)l.push([d.id,q])}));return agg(l)}
+function band(s){if(s==null)return{t:'Not assessed',c:'#c9d1db',f:'#5d6b7a',bg:'#e6eaf0'};
+ if(s>=90)return{t:'Satisfactory',c:'#0ca30c',f:'#fff',bg:'#0ca30c'};if(s>=75)return{t:'Needs Improvement',c:'#f0a000',f:'#3d2a00',bg:'#fab219'};
+ if(s>=50)return{t:'Significant Gaps',c:'#ec835a',f:'#fff',bg:'#ec835a'};return{t:'Critical',c:'#d03b3b',f:'#fff',bg:'#d03b3b'}}
+const pct=v=>v==null?'–':Math.round(v)+'%';
+
+/* ===== ACTION PLAN MODEL ===== */
+function prioOf(w,r){return w===3&&r==='N'?'P1':(w===3||(w===2&&r==='N'))?'P2':'P3'}
+const PDAYS={P1:30,P2:60,P3:90};
+function baseDate(){const d=S.meta.date?new Date(S.meta.date):new Date();return isNaN(d)?new Date():d}
+function addDays(n){const d=baseDate();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function today(){return new Date().toISOString().slice(0,10)}
+function actions(){
+ const out=[];
+ activeTypes().forEach(d=>qsFor(d.id).forEach(q=>{const r=R(d.id,q.id);if(r.r!=='P'&&r.r!=='N')return;
+  const key=d.id+'|'+q.id,o=S.ap[key]||{},sp=prioOf(q.w,r.r);const pr=o.pr||sp;
+  const sug={action:q.rec,pr:sp,dept:DEPT[d.id]||'QA',due:addDays(PDAYS[sp]),type:r.r==='N'?'Corrective':'Corrective & Preventive',st:'Open'};
+  const a={key,auto:true,id:'CA-'+d.id.replace(/^CUS\d+/,'CUS')+'-'+q.id,dt:d,q,r,stage:q.st,finding:r.o||'',
+   action:o.action!=null?o.action:sug.action,pr,dept:o.dept!=null?o.dept:sug.dept,own:o.own||'',due:o.due||addDays(PDAYS[pr]),
+   type:o.type||sug.type,st:o.st||'Open',ev:o.ev||'',sug};
+  a.edited=['action','pr','dept','due','type'].some(f=>o[f]!=null&&o[f]!==sug[f]&&!(f==='due'&&o.due===addDays(PDAYS[pr])));
+  out.push(a)}));
+ S.manual.forEach((m,i)=>{const d=allTypes().find(x=>x.id===m.dt)||{id:m.dt||'GEN',name:'General / All documents'};
+  out.push({key:'M|'+m.mid,auto:false,mid:m.mid,id:'CA-M-'+String(i+1).padStart(3,'0'),dt:d,q:null,stage:m.stage||'GOV',finding:m.finding||'',action:m.action||'',pr:m.pr||'P3',dept:m.dept||'',own:m.own||'',due:m.due||addDays(90),type:m.type||'Preventive',st:m.st||'Open',ev:m.ev||''})});
+ const po={P1:0,P2:1,P3:2};out.sort((a,b)=>po[a.pr]-po[b.pr]||(a.due<b.due?-1:a.due>b.due?1:0));
+ return out}
+function isOD(a){return a.due&&a.due<today()&&!['Completed','Verified','Not Required'].includes(a.st)}
+const STCOL={'Open':'#d03b3b','In Progress':'#fab219','Completed':'#1baf7a','Verified':'#0ca30c','Not Required':'#8a96a3'};
+
+/* ===== SVG HELPERS ===== */
+function ring(v,size,sw,col,track,txt,fs){const r=(size-sw)/2,C=2*Math.PI*r,f=v==null?0:Math.max(0,Math.min(100,v))/100;
+ return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${sw}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${size/2} ${size/2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-size="${fs||size/4.2}" font-weight="800" fill="${txt}">${v==null?'–':Math.round(v)+'%'}</text></svg>`}
+function donut(segs,center,sub){const tot=segs.reduce((a,s)=>a+s.v,0)||1,R0=70,r=48;let a0=-Math.PI/2,p='';
+ segs.forEach(s=>{if(!s.v)return;const a1=a0+2*Math.PI*s.v/tot,lg=a1-a0>Math.PI?1:0;
+  if(s.v===tot){p+=`<circle cx="80" cy="80" r="${(R0+r)/2}" fill="none" stroke="${s.c}" stroke-width="${R0-r}"/>`}else{
+  const P=(R,a)=>[80+R*Math.cos(a),80+R*Math.sin(a)];const [x1,y1]=P(R0,a0),[x2,y2]=P(R0,a1),[x3,y3]=P(r,a1),[x4,y4]=P(r,a0);
+  p+=`<path d="M${x1} ${y1}A${R0} ${R0} 0 ${lg} 1 ${x2} ${y2}L${x3} ${y3}A${r} ${r} 0 ${lg} 0 ${x4} ${y4}Z" fill="${s.c}" stroke="#fff" stroke-width="2"/>`}a0=a1});
+ return `<svg viewBox="0 0 160 160">${p||'<circle cx="80" cy="80" r="59" fill="none" stroke="#eef0f4" stroke-width="22"/>'}<text x="80" y="76" text-anchor="middle" font-size="24" font-weight="800" fill="#0b0b0b">${center}</text><text x="80" y="96" text-anchor="middle" font-size="10.5" fill="#8a909c">${sub}</text></svg>`}
+function barsHTML(items){return items.map(it=>{const b=band(it.v);return `<div class="r"${it.click?` style="cursor:pointer" onclick="${it.click}"`:''}><div class="nm">${it.dot?`<i style="width:10px;height:10px;border-radius:3px;background:${it.dot};flex:none"></i>`:''}${esc(it.l)}</div><div class="bar"><span style="width:${it.v==null?0:it.v}%;background:${it.grad||b.c}"></span></div><div class="v" style="color:${b.c}">${pct(it.v)}</div></div>`}).join('')}
+function heatHTML(click){const at=activeTypes();let h=`<table class="heat"><thead><tr><th class="rh">Document type</th>${STAGES.map((s,i)=>`<th title="${s.name}">${i+1}. ${s.name.split(/[ ,&]/)[0]}</th>`).join('')}<th>Overall</th></tr></thead><tbody>`;
+ at.forEach(d=>{const st=sty(d);h+=`<tr${click?` style="cursor:pointer" onclick="openDT('${d.id}')"`:''}><td class="rh"><span style="display:inline-flex;gap:6px;align-items:center"><i style="width:10px;height:10px;border-radius:3px;background:${st.a};display:inline-block"></i>${esc(shortName(d))}</span></td>`;
+  STAGES.forEach(s=>{const k=calc(d.id,s.id),b=band(k.score);h+=`<td style="background:${b.bg};color:${b.f}" title="${esc(d.name)} – ${s.name}: ${k.ans}/${k.total} answered">${k.score==null?'–':Math.round(k.score)}${k.crit?' ⚠':''}</td>`});
+  const k=calc(d.id),b=band(k.score);h+=`<td style="background:${b.bg};color:${b.f};box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)">${k.score==null?'–':Math.round(k.score)}</td></tr>`});
+ return h+'</tbody></table>'}
+function critStack(){const at=activeTypes();const rows=at.map(d=>({d,g:calc(d.id).g}));const mx=Math.max(1,...rows.map(r=>r.g[3]+r.g[2]+r.g[1]));
+ const W=560,rh=26,L=130,H=rows.length*rh+8;let s=`<svg viewBox="0 0 ${W} ${H}">`;
+ rows.forEach((r,i)=>{const y=i*rh+4;let x=L;s+=`<text x="${L-8}" y="${y+13}" text-anchor="end" font-size="11.5" fill="#4f5562">${esc(shortName(r.d).slice(0,18))}</text>`;
+  [[3,'#d03b3b'],[2,'#ec835a'],[1,'#5fb4ff']].forEach(([w,c])=>{const v=r.g[w];if(!v)return;const ww=(W-L-40)*v/mx;s+=`<rect x="${x}" y="${y}" width="${ww}" height="17" rx="4" fill="${c}"/>`;if(ww>14)s+=`<text x="${x+ww/2}" y="${y+12.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">${v}</text>`;x+=ww});
+  const t=r.g[3]+r.g[2]+r.g[1];s+=`<text x="${x+6}" y="${y+13}" font-size="11.5" font-weight="700" fill="#0b0b0b">${t||''}</text>`});
+ return s+'</svg>'}
+
+/* ===== NAV ===== */
+const TITLES={dash:['Dashboard','Document lifecycle data integrity at a glance'],assess:['Assessment','Pick a document type and record responses, evidence and remarks'],action:['Action plan','Generated automatically from gaps. Every field can be amended.'],report:['Report','Generate the assessment report with the action plan'],setup:['Setup & scope','Assessment details and document types in scope'],method:['Method & scoring','How scores, ratings and priorities are calculated']};
+function go(p){$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));$$('.page').forEach(x=>x.classList.toggle('on',x.id==='p-'+p));
+ $('#pgTitle').textContent=TITLES[p][0];$('#pgSub').textContent=TITLES[p][1];
+ if(p==='dash')renderDash();if(p==='assess'){cur=null;renderAssess()}if(p==='action')renderAction();if(p==='setup')renderSetup();if(p==='report')renderROpts();window.scrollTo(0,0)}
+$$('#nav a').forEach(a=>a.onclick=()=>go(a.dataset.p));
+function navCounts(){const o=overall();$('#navQ').textContent=o.ans+'/'+o.total;const A=actions();$('#navA').textContent=A.filter(a=>!['Completed','Verified','Not Required'].includes(a.st)).length}
+
+/* ===== DASHBOARD ===== */
+function renderDash(){
+ const o=overall(),b=band(o.score),A=actions(),at=activeTypes();
+ const open=A.filter(a=>!['Completed','Verified','Not Required'].includes(a.st)).length,od=A.filter(isOD).length;
+ $('#hero').innerHTML=`<div class="lbl">Overall DI compliance${S.meta.site?' · '+esc(S.meta.site):''}</div>
+  <div class="row">${ring(o.score,124,13,'#7ee2b8','rgba(255,255,255,.18)','#fff',28)}
+  <div><div class="big">${o.score==null?'–':o.score.toFixed(1)}<small>${o.score==null?'':'%'}</small></div><div style="margin-top:6px"><span class="status" style="background:${b.c}">${b.t}</span></div>
+  <div style="font-size:12px;opacity:.85;margin-top:10px">Assessment progress: ${o.total?Math.round(o.ans/o.total*100):0}% (${o.ans}/${o.total})</div><div class="meter" style="width:200px"><span style="width:${o.total?o.ans/o.total*100:0}%"></span></div></div></div>
+  <div class="capnote">${o.ans?(o.crit?`⚠ <b>${o.crit}</b> critical non-compliance(s) need immediate containment and investigation.`:'✓ No critical non-compliances recorded.'):'Start the assessment, or load demo data to see the dashboard filled in.'}</div>`;
+ const K=[['📂','Document types',at.length,at.filter(d=>calc(d.id).ans).length+' assessed','linear-gradient(135deg,#2a78d6,#3a5fd0)'],
+  ['⚠','Critical gaps',o.g[3],o.crit+' non-compliant','linear-gradient(135deg,#ff7a59,#d03b3b)'],
+  ['◆','Major gaps',o.g[2],'Partial / non-compliant','linear-gradient(135deg,#fab219,#ec835a)'],
+  ['●','Minor gaps',o.g[1],'Partial / non-compliant','linear-gradient(135deg,#5fb4ff,#2a78d6)'],
+  ['✓','Open actions',open,A.length+' actions in plan','linear-gradient(135deg,#7b5cf0,#a04fd8)'],
+  ['⏱','Overdue actions',od,'Past target date','linear-gradient(135deg,#e0457b,#b83a9e)']];
+ $('#kpis').innerHTML=K.map(k=>`<div class="card ktile" style="--kc:${k[4]}"><div class="ico">${k[0]}</div><div class="lbl">${k[1]}</div><div class="val">${k[2]}</div><div class="meta">${k[3]}</div></div>`).join('');
+ $('#dDT').innerHTML=at.length?barsHTML(at.map(d=>{const s=sty(d);return{l:s.em+' '+shortName(d),v:calc(d.id).score,grad:`linear-gradient(90deg,${s.a},${s.b})`,click:`openDT('${d.id}')`}})):'<p class="muted">No document types in scope.</p>';
+ $('#dST').innerHTML=barsHTML(STAGES.map((s,i)=>({l:(i+1)+'. '+s.name,v:overall(s.id).score,dot:STC[i]})));
+ const un=o.total-o.ans,segs=[{l:'Compliant',v:o.c,c:'#0ca30c'},{l:'Partial',v:o.p,c:'#fab219'},{l:'Non-compliant',v:o.n,c:'#d03b3b'},{l:'N/A',v:o.na,c:'#8a96a3'},{l:'Unanswered',v:un,c:'#e3e6ec'}];
+ $('#dDon').innerHTML=donut(segs,o.ans,'answered');$('#dDonL').innerHTML=segs.map(s=>`<div><i style="background:${s.c}"></i>${s.l}<b>${s.v}</b></div>`).join('');
+ const ss=Object.keys(STCOL).map(k=>({l:k,v:A.filter(a=>a.st===k).length,c:STCOL[k]}));
+ $('#dAp').innerHTML=donut(ss,A.length,'actions');$('#dApL').innerHTML=ss.map(s=>`<div><i style="background:${s.c}"></i>${s.l}<b>${s.v}</b></div>`).join('')+`<div><i style="background:#b83a9e"></i>Overdue<b>${od}</b></div>`;
+ $('#dCrit').innerHTML=at.length?critStack():'';
+ $('#dHeat').innerHTML=heatHTML(true);
+ $('#dRecs').innerHTML=recsHTML(o);
+ $('#dSum').innerHTML=`<table><thead><tr><th>Document type</th><th>Score</th><th>Rating</th><th>C / P / NC / NA</th><th>Weakest stage</th></tr></thead><tbody>`+at.map(d=>{const k=calc(d.id),bb=band(k.score),s=sty(d);
+  const w=STAGES.map(x=>({x,v:calc(d.id,x.id).score})).filter(z=>z.v!=null&&z.v<90).sort((a,b)=>a.v-b.v)[0];
+  return `<tr style="cursor:pointer" onclick="openDT('${d.id}')"><td><b>${s.em} ${esc(shortName(d))}</b>${k.crit?'<br><span style="color:#d03b3b;font-size:11px;font-weight:700">⚠ Critical gap</span>':''}</td><td><b style="color:${bb.c}">${pct(k.score)}</b></td><td><span class="status" style="background:${bb.c}">${bb.t}</span></td><td style="white-space:nowrap">${k.c} / ${k.p} / ${k.n} / ${k.na}</td><td>${w?esc(w.x.name)+` (${Math.round(w.v)}%)`:'<span class="muted">—</span>'}</td></tr>`}).join('')+'</tbody></table>';
+ navCounts()}
+const STAGE_REC={
+ GOV:'Strengthen the data governance framework: approve a lifecycle SOP for each document type, perform DI risk assessments (ICH Q9(R1)), define a RACI, and run effective GDP/ALCOA+ training.',
+ CRE:'Apply "DI by design" to templates: unique numbering and versioning, page x of y, adequate fields with units, sign/date points, source traceability, and secure EDMS storage of masters.',
+ APR:'Enforce SME + QA approval before use, validate e-signatures (Part 11 / Annex 11), and link effective dates to training completion.',
+ ISS:'Implement controlled issuance with unique serial numbers, distinguishable controlled copies, full reconciliation, and prompt withdrawal of superseded versions. Restrict access to blank templates.',
+ EXE:'Reinforce GDP at point of use: contemporaneous indelible entries, correct correction practice, strike-through of blanks, attached and cross-referenced raw data, no unofficial recording, and second-person verification of critical steps.',
+ REV:'Formalise record review with a checklist that covers raw data, attachments and audit trails (hybrid systems). Link discrepancies to deviation / DI investigation.',
+ CHG:'Route all revisions through change control with impact assessment, track periodic reviews, and keep a document linkage matrix (dossier ↔ MFR ↔ BMR ↔ Spec ↔ STP ↔ TDS).',
+ RET:'Define a retention schedule, secure and monitor archives, log retrievals, and validate backup/restore and true-copy (scanning) processes.',
+ DES:'Establish QA-authorised, documented destruction with legal-hold checks.',
+ MON:'Include documentation DI in self-inspections, trend GDP errors and DI KPIs, review them in management review, and promote an open-reporting DI culture.'};
+function recItems(o){const it=[];if(!o.ans)return it;const b=band(o.score);
+ it.push({c:o.score<50,h:`Overall status: ${b.t} (${o.score==null?'–':o.score.toFixed(1)+'%'})`,t:o.score==null?'Only N/A responses recorded so far.':o.score>=90?'Document lifecycle controls are generally robust. Keep monitoring through self-inspection and DI KPIs.':o.score>=75?'Controls are in place with isolated weaknesses. Close the gaps through routine CAPA.':o.score>=50?'Systemic weaknesses exist across the document lifecycle. A prioritised DI remediation plan with management oversight is recommended.':'Lifecycle controls are inadequate and data reliability is at risk. Start immediate containment (e.g., retrospective record review), escalate to senior management and launch a DI remediation programme.'});
+ if(o.crit)it.push({c:1,h:`Immediate action: ${o.crit} critical non-compliance(s)`,t:'Raise deviations / DI investigations, assess impact on released batches and reported data, and put containment in place before routine CAPA.'});
+ STAGES.map(s=>({s,v:overall(s.id).score})).filter(x=>x.v!=null&&x.v<90).sort((a,b)=>a.v-b.v).slice(0,5).forEach(x=>it.push({c:x.v<50,h:`${x.s.name} (${Math.round(x.v)}%)`,t:STAGE_REC[x.s.id]}));
+ const cnt={};activeTypes().forEach(d=>COMMON.forEach(q=>{if(['N','P'].includes(R(d.id,q.id).r))(cnt[q.id]=cnt[q.id]||[]).push(shortName(d))}));
+ Object.entries(cnt).filter(([k,v])=>v.length>=3).sort((a,b)=>b[1].length-a[1].length).slice(0,3).forEach(([k,v])=>{const q=COMMON.find(x=>x.id===k);it.push({c:q.w===3,h:`Systemic gap ${k}: found in ${v.length} document types (${v.join(', ')})`,t:'Fix this at procedure/system level. '+q.rec})});
+ return it}
+function recsHTML(o){const it=recItems(o);return it.length?'<ol class="reclist">'+it.map(x=>`<li class="${x.c?'crit':''}"><b>${esc(x.h)}</b><br><span style="color:#4f5562">${esc(x.t)}</span></li>`).join('')+'</ol>':'<p class="muted">Complete the assessment to generate recommendations.</p>'}
+
+/* ===== ASSESSMENT ===== */
+function renderAssess(){
+ if(cur&&activeTypes().find(d=>d.id===cur)){$('#aLanding').style.display='none';$('#aDetail').style.display='';renderDetail();return}
+ cur=null;$('#aLanding').style.display='';$('#aDetail').style.display='none';
+ $('#dcards').innerHTML=activeTypes().map(d=>{const k=calc(d.id),s=sty(d),b=band(k.score);
+  return `<div class="dcard" onclick="openDT('${d.id}')"><div class="hd" style="background:linear-gradient(135deg,${s.a},${s.b})"><div class="em">${s.em}</div><b>${esc(shortName(d))}</b><small>${esc(d.hint||'Custom document type')}</small>
+  <div class="ring">${ring(k.score,64,7,'#fff','rgba(255,255,255,.25)','#fff',15)}</div></div>
+  <div class="bd"><div style="display:flex;justify-content:space-between"><span class="muted">${k.ans}/${k.total} answered</span><b style="color:${b.c}">${b.t}</b></div>
+  <div class="meter"><span style="width:${k.ans/k.total*100}%;background:linear-gradient(90deg,${s.a},${s.b})"></span></div>
+  <div class="chips"><span class="chipc" style="background:#e9f7ea;color:#0a7d0a">✓ ${k.c}</span><span class="chipc" style="background:#fff5d9;color:#8a6100">◐ ${k.p}</span><span class="chipc" style="background:#fdecec;color:#b02a2a">✕ ${k.n}</span><span class="chipc" style="background:#eef0f2;color:#4b5560">N/A ${k.na}</span>${k.crit?`<span class="chipc" style="background:#d03b3b;color:#fff">⚠ ${k.crit} critical</span>`:''}</div></div></div>`}).join('')||'<p class="muted">No document types selected. Go to Setup.</p>';
+ navCounts()}
+function openDT(id){cur=id;if(!$('#p-assess').classList.contains('on')){$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.p==='assess'));$$('.page').forEach(x=>x.classList.toggle('on',x.id==='p-assess'));$('#pgTitle').textContent=TITLES.assess[0];$('#pgSub').textContent=TITLES.assess[1]}renderAssess();window.scrollTo(0,0)}
+let fOpen=false,fGap=false;
+function renderDetail(){
+ const d=allTypes().find(x=>x.id===cur),s=sty(d),k=calc(cur);
+ let h=`<div class="qhead" style="background:linear-gradient(135deg,${s.a},${s.b})"><div class="em">${s.em}</div><div style="position:relative;z-index:1"><div style="font-size:12px;opacity:.85">Document type assessment</div><h2>${esc(d.name)}</h2><div style="font-size:12.5px;opacity:.9">${qsFor(cur).length} checks · ${qsFor(cur).length-COMMON.length} specific to this document type</div></div><div class="sp"></div>
+  <div style="position:relative;z-index:1" id="hdRing">${ring(k.score,84,9,'#fff','rgba(255,255,255,.25)','#fff',19)}</div>
+  <button class="btn sm" style="position:relative;z-index:1" onclick="cur=null;renderAssess()">← All document types</button></div>
+  <div class="stchips" id="stchips">${stChips()}</div>
+  <div class="filt"><label><input type="checkbox" ${fOpen?'checked':''} onchange="fOpen=this.checked;renderDetail()"> Unanswered only</label><label><input type="checkbox" ${fGap?'checked':''} onchange="fGap=this.checked;renderDetail()"> Gaps only</label>
+  <span class="muted">Pick a response, record the objective evidence and add remarks. A recommendation appears for each gap and goes to the action plan.</span></div>`;
+ STAGES.forEach((st,i)=>{const qs=qsFor(cur).filter(q=>q.st===st.id);if(!qs.length)return;
+  const rows=qs.filter(q=>{const r=R(cur,q.id).r;if(fOpen&&r)return false;if(fGap&&!(r==='P'||r==='N'))return false;return true});
+  const kk=calc(cur,st.id),b=band(kk.score);
+  h+=`<div class="stage" id="st-${st.id}"><div class="sh"><div class="num" style="background:${STC[i]}">${i+1}</div><div><h3>${st.name}</h3><div class="muted" style="font-size:12px">${st.desc}</div></div><div class="sp"></div><span class="status" style="background:${b.c}" id="sb-${st.id}">${pct(kk.score)} · ${kk.ans}/${kk.total}</span></div>
+  ${rows.length?rows.map(qCard).join(''):'<div class="muted" style="padding:6px 4px 10px">No checks match the filter.</div>'}</div>`});
+ $('#aDetail').innerHTML=h;navCounts()}
+function stChips(){return STAGES.map((st,i)=>{if(!qsFor(cur).some(q=>q.st===st.id))return'';const k=calc(cur,st.id),b=band(k.score);return `<span class="stchip" onclick="document.getElementById('st-${st.id}').scrollIntoView({behavior:'smooth'})"><i style="background:${k.ans?b.c:'#d6dbe3'}"></i>${i+1}. ${st.name.split(/[ ,&]/)[0]} <span class="muted">${k.ans}/${k.total}</span></span>`}).join('')}
+function qCard(q){const r=R(cur,q.id),spec=!COMMON.includes(q);
+ return `<div class="qc ${r.r?'r'+r.r:''}" data-q="${q.id}">
+  <div class="qt"><span class="clause">${q.id}</span><div class="tx">${esc(q.q)}<div class="ref">📚 ${esc(q.ref)}</div></div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="pill c${q.w}">${CRIT[q.w]}</span>${spec?'<span class="pill ds">Doc-specific</span>':''}</div></div>
+  <div class="seg"><div class="fl">Response</div><div class="opts">${['C','P','N','NA'].map(v=>`<button class="${v} ${r.r===v?'on':''}" onclick="setResp('${q.id}','${v}',this)">${RL[v]}</button>`).join('')}</div></div>
+  <div><div class="fl">Objective evidence / reference</div><textarea oninput="setF('${q.id}','e',this.value)" placeholder="e.g., SOP-QA-012 v04; issuance register p.23; BMR B#2401; audit trail report ID…">${esc(r.e||'')}</textarea></div>
+  <div><div class="fl">Observation / remarks</div><textarea oninput="setF('${q.id}','o',this.value)" placeholder="What was observed, gaps found, N/A justification…">${esc(r.o||'')}</textarea></div>
+  <div class="rec ${r.r==='N'?'n':''} ${r.r==='P'||r.r==='N'?'show':''}"><b>💡 Recommendation → action plan (${prioOf(q.w,r.r)}):</b> ${esc(q.rec)}</div></div>`}
+function setF(qid,f,v){const k=cur+'|'+qid;S.resp[k]=S.resp[k]||{};S.resp[k][f]=v;save()}
+function setResp(qid,v,btn){const k=cur+'|'+qid;S.resp[k]=S.resp[k]||{};if(S.resp[k].r===v){delete S.resp[k].r}else S.resp[k].r=v;save();
+ const card=btn.closest('.qc'),r=S.resp[k].r,q=qsFor(cur).find(x=>x.id===qid);card.className='qc '+(r?'r'+r:'');
+ card.querySelectorAll('.opts button').forEach(b=>b.classList.toggle('on',b.classList.contains(r)&&b.textContent===RL[r]));
+ const rec=card.querySelector('.rec');rec.className='rec'+(r==='N'?' n':'')+(r==='P'||r==='N'?' show':'');rec.querySelector('b').textContent=`💡 Recommendation → action plan (${prioOf(q.w,r)}):`;
+ const kk=calc(cur,q.st),b=band(kk.score),sb=$('#sb-'+q.st);sb.style.background=b.c;sb.textContent=pct(kk.score)+' · '+kk.ans+'/'+kk.total;
+ $('#stchips').innerHTML=stChips();$('#hdRing').innerHTML=ring(calc(cur).score,84,9,'#fff','rgba(255,255,255,.25)','#fff',19);navCounts()}
+
+/* ===== ACTION PLAN UI ===== */
+function renderAction(){
+ const A=actions(),sel=$('#fDT'),pv=sel.value;
+ sel.innerHTML='<option value="">All document types</option>'+activeTypes().map(d=>`<option value="${d.id}">${esc(shortName(d))}</option>`).join('')+'<option value="GEN">General / All documents</option>';sel.value=pv;
+ const K=[['Total actions',A.length,'#2a78d6'],['P1 Immediate',A.filter(a=>a.pr==='P1').length,'#d03b3b'],['Open / In progress',A.filter(a=>['Open','In Progress'].includes(a.st)).length,'#7b5cf0'],['Completed / Verified',A.filter(a=>['Completed','Verified'].includes(a.st)).length,'#0ca30c'],['Overdue',A.filter(isOD).length,'#e0457b']];
+ $('#apK').innerHTML=K.map(k=>`<div class="card ktile" style="--kc:${k[2]};padding:12px 16px"><div class="lbl">${k[0]}</div><div class="val" style="color:${k[2]}">${k[1]}</div></div>`).join('');
+ const fp=$('#fPr').value,fs=$('#fSt').value,fq=$('#fQ').value.toLowerCase();
+ const L=A.filter(a=>(!sel.value||a.dt.id===sel.value)&&(!fp||a.pr===fp)&&(!fs||(fs==='OD'?isOD(a):a.st===fs))&&(!fq||(a.action+a.id+a.finding+a.own+(a.q?a.q.q:'')).toLowerCase().includes(fq)));
+ if(!L.length){$('#apTbl').innerHTML=`<div style="text-align:center;padding:40px" class="muted"><div style="font-size:40px">✓</div>${A.length?'No actions match the filters.':'No actions yet. Mark checks as Partial or Non-compliant in the assessment, or add a manual action.'}</div>`;navCounts();return}
+ $('#apTbl').innerHTML=`<table class="aptbl"><thead><tr><th style="width:120px">ID / Priority</th><th style="width:150px">Document · Stage</th><th style="width:22%">Gap / Finding</th><th style="width:26%">Action (CAPA), editable</th><th style="width:175px">Type · Dept.</th><th style="width:150px">Owner · Target</th><th style="width:165px">Status · Closure</th></tr></thead><tbody>`+
+ L.map(a=>{const s=sty(a.dt.id==='GEN'?{id:'X'}:a.dt),od=isOD(a);return `<tr class="${od?'od':''}" data-k="${esc(a.key)}">
+  <td><span class="capaid">${esc(a.id)}</span><div style="margin-top:6px"><select data-f="pr" class="prsel">${['P1','P2','P3'].map(p=>`<option ${a.pr===p?'selected':''}>${p}</option>`).join('')}</select></div><div style="margin-top:4px"><span class="prio ${a.pr.toLowerCase()}">${{P1:'Immediate',P2:'High',P3:'Routine'}[a.pr]}</span></div>${a.edited?'<div class="edited" style="margin-top:4px">✎ EDITED</div>':''}${!a.auto?'<div class="edited" style="color:#0f9b8e;margin-top:4px">✚ MANUAL</div>':''}</td>
+  <td><b style="color:${s.a}">${s.em} ${esc(a.dt.id==='GEN'?'General':shortName(a.dt))}</b><div class="muted" style="font-size:11.5px;margin-top:3px">${a.auto?esc(stName(a.stage)):`<select data-f="stage">${STAGES.map(x=>`<option value="${x.id}" ${a.stage===x.id?'selected':''}>${x.name}</option>`).join('')}</select>`}</div>${!a.auto?`<select data-f="dt" style="margin-top:4px">${activeTypes().map(d=>`<option value="${d.id}" ${a.dt.id===d.id?'selected':''}>${esc(shortName(d))}</option>`).join('')}<option value="GEN" ${a.dt.id==='GEN'?'selected':''}>General</option></select>`:''}</td>
+  <td>${a.auto?`<span class="clause">${a.q.id}</span> <span class="pill c${a.q.w}">${CRIT[a.q.w]}</span> <span class="status" style="background:${a.r.r==='N'?'#d03b3b':'#f59e0b'};font-size:10.5px;padding:1px 7px">${RL[a.r.r]}</span><div style="margin-top:5px">${esc(a.q.q)}</div>${a.finding?`<div style="margin-top:5px;color:#4f5562"><b>Observed:</b> ${esc(a.finding)}</div>`:''}`:`<textarea data-f="finding" placeholder="Describe the gap / finding">${esc(a.finding)}</textarea>`}</td>
+  <td><textarea data-f="action">${esc(a.action)}</textarea>${a.auto&&a.edited?`<button class="lnk" data-reset="1">↺ Reset to suggested</button>`:''}${!a.auto?`<button class="lnk red" data-del="1">🗑 Delete action</button>`:''}</td>
+  <td><select data-f="type">${['Corrective','Preventive','Corrective & Preventive'].map(t=>`<option ${a.type===t?'selected':''}>${t}</option>`).join('')}</select><input type="text" data-f="dept" value="${esc(a.dept)}" placeholder="Department" style="margin-top:5px"></td>
+  <td><input type="text" data-f="own" value="${esc(a.own)}" placeholder="Action owner"><input type="date" data-f="due" value="${esc(a.due)}" style="margin-top:5px">${od?'<div style="color:#d03b3b;font-size:11px;font-weight:700;margin-top:3px">⏱ Overdue</div>':''}</td>
+  <td><select data-f="st" style="border-left:5px solid ${STCOL[a.st]}">${Object.keys(STCOL).map(t=>`<option ${a.st===t?'selected':''}>${t}</option>`).join('')}</select><input type="text" data-f="ev" value="${esc(a.ev)}" placeholder="Closure evidence / CAPA ref." style="margin-top:5px"></td></tr>`}).join('')+'</tbody></table>';
+ navCounts()}
+function apSet(key,f,v){if(key.startsWith('M|')){const m=S.manual.find(x=>'M|'+x.mid===key);if(m)m[f]=v}else{S.ap[key]=S.ap[key]||{};S.ap[key][f]=v}save()}
+$('#apTbl').addEventListener('input',e=>{const t=e.target,tr=t.closest('tr');if(!tr||!t.dataset.f)return;if(t.tagName==='SELECT'||t.type==='date')return;apSet(tr.dataset.k,t.dataset.f,t.value)});
+$('#apTbl').addEventListener('change',e=>{const t=e.target,tr=t.closest('tr');if(!tr||!t.dataset.f)return;if(t.tagName!=='SELECT'&&t.type!=='date'){return}
+ const k=tr.dataset.k;apSet(k,t.dataset.f,t.value);
+ if(t.dataset.f==='pr'&&!k.startsWith('M|')){const o=S.ap[k];if(!o.dueManual)o.due=null}
+ if(t.dataset.f==='due'&&!k.startsWith('M|')){S.ap[k].dueManual=1}
+ save();renderAction()});
+$('#apTbl').addEventListener('click',e=>{const t=e.target,tr=t.closest('tr');if(!tr)return;
+ if(t.dataset.reset){delete S.ap[tr.dataset.k];save();renderAction();toast('Restored suggested action')}
+ if(t.dataset.del){if(!confirm('Delete this manual action?'))return;S.manual=S.manual.filter(m=>'M|'+m.mid!==tr.dataset.k);save();renderAction();toast('Action deleted')}});
+$('#apTbl').addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.f==='action')setTimeout(()=>{if(!$('#apTbl').contains(document.activeElement))renderAction()},50)});
+function addManual(){const dt=$('#fDT').value||'GEN';S.manual.unshift({mid:Date.now().toString(36),dt,stage:'GOV',pr:'P3',action:'',finding:'',type:'Preventive',st:'Open',due:addDays(90),dept:DEPT[dt]||''});save();$('#fPr').value='';$('#fSt').value='';$('#fQ').value='';renderAction();toast('Manual action added. Fill in the details.');const ta=$('#apTbl textarea[data-f="finding"]');if(ta)ta.focus()}
+
+/* ===== SETUP ===== */
+const META_FIELDS2=[['site','Site / Facility'],['dept','Department(s) in scope'],['ref','Assessment reference no.'],['assessor','Lead assessor'],['team','Assessment team'],['date','Assessment date','date'],['scope','Scope / systems (paper, hybrid, EDMS, LIMS, CDS…)'],['auditee','Auditee / Area owner'],['reviewer','Reviewed by (QA)'],['approver','Approved by (Head QA)']];
+function renderSetup(){
+ $('#metaGrid').innerHTML=META_FIELDS2.map(([k,l,t])=>`<div><div class="fl">${l}</div><input type="${t||'text'}" data-meta="${k}" value="${esc(S.meta[k]||'')}"></div>`).join('');
+ $('#dtSel').innerHTML=allTypes().map(d=>{const s=sty(d);return `<label><input type="checkbox" data-dt="${d.id}" ${S.active[d.id]?'checked':''}><span class="em" style="background:linear-gradient(135deg,${s.a},${s.b})">${s.em}</span><span><b>${esc(d.name)}</b><small>${esc(d.hint||'Custom document type')} · ${qsFor(d.id).length} checks</small>${d.custom?`<button class="lnk red" onclick="event.preventDefault();delCustom('${d.id}')">remove</button>`:''}</span></label>`}).join('')}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.meta!==undefined){S.meta[t.dataset.meta]=t.value;save()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.dt&&t.type==='checkbox'){S.active[t.dataset.dt]=t.checked;save();navCounts()}});
+function addCustom(){const n=$('#customName').value.trim();if(!n)return;const id='CUS'+Date.now();S.custom.push({id,name:n,hint:'Custom document type',custom:true});S.active[id]=true;$('#customName').value='';save();renderSetup();toast('Document type added')}
+function delCustom(id){if(!confirm('Remove this document type and its responses?'))return;S.custom=S.custom.filter(d=>d.id!==id);delete S.active[id];Object.keys(S.resp).forEach(k=>{if(k.startsWith(id+'|'))delete S.resp[k]});save();renderSetup()}
+
+/* ===== REPORT ===== */
+const ROPTS=[['cov','Cover page with assessment details & overall score'],['exec','Executive summary & KPIs'],['charts','Score charts & heat map'],['sum','Document type summary'],['recs','Key recommendations'],['ap','CAPA action plan (with your edits)'],['find','Detailed findings (gaps with evidence)'],['full','Full checklist responses (all checks)'],['sig','Sign-off block']];
+function renderROpts(){$('#rOpts').innerHTML=ROPTS.map(([k,l])=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" ${S.ropt[k]?'checked':''} onchange="S.ropt['${k}']=this.checked?1:0;save()" style="width:18px;height:18px">${l}</label>`).join('')+`<button class="btn vio" style="margin-top:8px;align-self:flex-start" onclick="openReport()">⤓ Generate report</button>`}
+function buildReport(){
+ const o=overall(),b=band(o.score),A=actions(),at=activeTypes(),M=S.meta,op=S.ropt;
+ const od=A.filter(isOD).length;let h='';
+ if(op.cov)h+=`<div class="rcover"><div class="rtop">${LOGO_RPT}<div><div class="eb">QMS Compass</div><h1>Document Life Cycle<br>Data Integrity Assessment Report</h1></div></div>
+  <div class="score">${ring(o.score,110,11,'#7ee2b8','rgba(255,255,255,.2)','#fff',24)}<div style="margin-top:6px"><span class="rt" style="background:${b.c}">${b.t}</span></div></div>
+  <div class="meta">${META_FIELDS2.map(([k,l])=>`<div><span>${l}:</span> <b>${esc(M[k]||'—')}</b></div>`).join('')}<div><span>Report generated:</span> <b>${new Date().toLocaleString()}</b></div></div></div>`;
+ if(op.exec){h+=`<h2>1. Executive summary</h2><div class="es">The assessment covered <b>${at.length}</b> document types against <b>${o.total}</b> data integrity checkpoints across ${STAGES.length} lifecycle stages (creation to destruction). <b>${o.ans}</b> checks were answered (${o.total?Math.round(o.ans/o.total*100):0}%). Overall weighted compliance is <b>${o.score==null?'–':o.score.toFixed(1)+'%'}</b>, rated <b style="color:${b.c}">${b.t}</b>. There are <b>${o.g[3]}</b> critical, <b>${o.g[2]}</b> major and <b>${o.g[1]}</b> minor gaps, including <b>${o.crit}</b> critical non-compliance(s). <b>${A.length}</b> actions are in the CAPA plan (${A.filter(a=>a.pr==='P1').length} immediate), and ${od} of them are overdue.</div>
+  <div class="kp">${[['Overall score',o.score==null?'–':Math.round(o.score)+'%',b.c],['Checks answered',o.ans+'/'+o.total,'#2a78d6'],['Critical gaps',o.g[3],'#d03b3b'],['Major gaps',o.g[2],'#ec835a'],['Minor gaps',o.g[1],'#2a78d6'],['Actions',A.length,'#7b5cf0']].map(k=>`<div style="--k:${k[2]}"><b>${k[1]}</b><small>${k[0]}</small></div>`).join('')}</div>`}
+ if(op.charts){h+=`<h2>2. Compliance scores</h2><div class="two"><div><h3>By document type</h3><div class="bars">${barsHTML(at.map(d=>{const s=sty(d);return{l:shortName(d),v:calc(d.id).score,grad:`linear-gradient(90deg,${s.a},${s.b})`,dot:s.a}}))}</div></div><div><h3>By lifecycle stage</h3><div class="bars">${barsHTML(STAGES.map((s,i)=>({l:(i+1)+'. '+s.name,v:overall(s.id).score,dot:STC[i]})))}</div></div></div>
+  <h3>Heat map: document type × lifecycle stage (%)</h3>${heatHTML(false)}<div style="font-size:10.5px;color:#4f5562;margin-top:4px">Bands: ≥90 Satisfactory · 75–89 Needs improvement · 50–74 Significant gaps · &lt;50 Critical · ⚠ critical check non-compliant</div>`}
+ if(op.sum)h+=`<h2>3. Document type summary</h2><table><tr><th>Document type</th><th>Answered</th><th>Score</th><th>Rating</th><th>C/P/NC/NA</th><th>Crit./Major/Minor gaps</th><th>Weakest stage(s)</th></tr>${at.map(d=>{const k=calc(d.id),bb=band(k.score),s=sty(d);const w=STAGES.map(x=>({x,v:calc(d.id,x.id).score})).filter(z=>z.v!=null&&z.v<90).sort((a,b)=>a.v-b.v).slice(0,2);
+  return `<tr><td><span class="dt"><i style="background:${s.a}"></i>${esc(d.name)}</span>${k.crit?'<br><b style="color:#d03b3b">⚠ Critical gap present</b>':''}</td><td>${k.ans}/${k.total}</td><td><b style="color:${bb.c}">${pct(k.score)}</b></td><td><span class="rt" style="background:${bb.c}">${bb.t}</span></td><td>${k.c}/${k.p}/${k.n}/${k.na}</td><td>${k.g[3]}/${k.g[2]}/${k.g[1]}</td><td>${w.map(z=>esc(z.x.name)+' ('+Math.round(z.v)+'%)').join('<br>')||'—'}</td></tr>`}).join('')}</table>`;
+ if(op.recs){const it=recItems(o);h+=`<h2>4. Key recommendations</h2>${it.length?'<ol class="rl">'+it.map(x=>`<li><b${x.c?' style="color:#d03b3b"':''}>${esc(x.h)}</b>: ${esc(x.t)}</li>`).join('')+'</ol>':'<p>No responses recorded.</p>'}`}
+ if(op.ap){h+=`<h2 class="pb">5. CAPA action plan</h2><p style="font-size:11.5px;color:#4f5562">Generated from gaps found in the assessment and amended by the assessment team. Priority: P1 Immediate (≤30 d), P2 High (≤60 d), P3 Routine (≤90 d).</p>
+  <div class="kp" style="grid-template-columns:repeat(5,1fr)">${[['Total',A.length,'#2a78d6'],['P1',A.filter(a=>a.pr==='P1').length,'#d03b3b'],['P2',A.filter(a=>a.pr==='P2').length,'#ec835a'],['P3',A.filter(a=>a.pr==='P3').length,'#2a78d6'],['Overdue',od,'#e0457b']].map(k=>`<div style="--k:${k[2]}"><b>${k[1]}</b><small>${k[0]}</small></div>`).join('')}</div><br>
+  ${A.length?`<table><tr><th>#</th><th>CAPA ID</th><th>Pri.</th><th>Document / Stage</th><th>Gap / Finding</th><th>Action</th><th>Type</th><th>Dept. / Owner</th><th>Target</th><th>Status</th></tr>${A.map((a,i)=>`<tr><td>${i+1}</td><td style="white-space:nowrap"><b>${esc(a.id)}</b>${a.edited?'<br><i style="color:#7b5cf0;font-size:10px">edited</i>':''}</td><td><span class="pr" style="background:${{P1:'#d03b3b',P2:'#ec835a',P3:'#2a78d6'}[a.pr]}">${a.pr}</span></td><td>${esc(a.dt.id==='GEN'?'General':shortName(a.dt))}<br><small>${esc(stName(a.stage))}</small></td><td>${a.auto?`<b>${a.q.id}</b> (${CRIT[a.q.w]}, ${RL[a.r.r]}): ${esc(a.q.q)}${a.finding?'<br><i>Observed: '+esc(a.finding)+'</i>':''}`:esc(a.finding)}</td><td>${esc(a.action)}</td><td>${esc(a.type)}</td><td>${esc(a.dept)}<br><b>${esc(a.own||'—')}</b></td><td style="white-space:nowrap${isOD(a)?';color:#d03b3b;font-weight:700':''}">${esc(a.due)}${isOD(a)?'<br>Overdue':''}</td><td><span class="rt" style="background:${STCOL[a.st]}">${esc(a.st)}</span>${a.ev?'<br><small>'+esc(a.ev)+'</small>':''}</td></tr>`).join('')}</table>`:'<p>No actions. No gaps were recorded.</p>'}`}
+ if(op.find||op.full){h+=`<h2 class="pb">6. ${op.full?'Detailed checklist responses':'Detailed findings (gaps)'}</h2>`;
+  at.forEach(d=>{const s=sty(d);const qs=qsFor(d.id).filter(q=>op.full?true:['P','N'].includes(R(d.id,q.id).r));if(!qs.length)return;
+   h+=`<h3><span class="dt"><i style="background:${s.a}"></i>${esc(d.name)}</span> – ${pct(calc(d.id).score)}</h3><table><tr><th>ID</th><th>Stage</th><th>Requirement</th><th>Crit.</th><th>Response</th><th>Evidence</th><th>Observation</th></tr>${qs.map(q=>{const r=R(d.id,q.id);const c={C:'#0ca30c',P:'#f0a000',N:'#d03b3b',NA:'#8a96a3'}[r.r]||'#c9d1db';return `<tr><td><b>${q.id}</b></td><td>${esc(stName(q.st))}</td><td>${esc(q.q)}<br><small style="color:#8a909c">${esc(q.ref)}</small></td><td>${CRIT[q.w]}</td><td><span class="rt" style="background:${c}">${RL[r.r]||'Not answered'}</span></td><td>${esc(r.e||'')}</td><td>${esc(r.o||'')}</td></tr>`}).join('')}</table>`})}
+ if(op.sig)h+=`<h2>7. Sign-off</h2><div class="sig"><div>Prepared by (Lead assessor)<br><b>${esc(M.assessor||'')}</b><br>Sign / Date</div><div>Reviewed by (QA)<br><b>${esc(M.reviewer||'')}</b><br>Sign / Date</div><div>Approved by (Head QA)<br><b>${esc(M.approver||'')}</b><br>Sign / Date</div></div>`;
+ h+=`<div class="ft">Generated by QMS Compass · Document Life Cycle DI Assessment · References: PIC/S PI 041-1, MHRA GxP DI (2018), WHO TRS 1033 Annex 4, EU GMP Ch.4 & Annex 11, 21 CFR 211 & Part 11, ICH Q9(R1)/Q10. Verify regulatory references before GxP use.</div>`;
+ return h}
+function openReport(){$('#reportDoc').innerHTML=buildReport();$('#sheetOv').classList.add('on');$('#sheetOv').scrollTop=0;document.body.style.overflow='hidden'}
+function closeReport(){$('#sheetOv').classList.remove('on');document.body.style.overflow=''}
+window.addEventListener('beforeprint',()=>{if(!$('#sheetOv').classList.contains('on'))$('#reportDoc').innerHTML=buildReport()});
+function downloadReport(){const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>DI Assessment Report – ${esc(S.meta.site||'')}</title><style>body{margin:0;background:#f3f5f9}.wrapR{max-width:980px;margin:20px auto;background:#fff;border-radius:12px;box-shadow:0 6px 30px rgba(0,0,0,.1)}@media print{body{background:#fff}.wrapR{margin:0;box-shadow:none}#reportDoc{padding:0!important}@page{size:A4;margin:11mm}}${$('#rptcss').textContent}</style></head><body><div class="wrapR"><div id="reportDoc">${buildReport()}</div></div></body></html>`;download(fname('Report','html'),html,'text/html')}
+
+/* ===== IO ===== */
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function fname(kind,ext){return 'QMS_Compass_DI_'+kind+'_'+(S.meta.site||'Site').replace(/\W+/g,'_')+'_'+(S.meta.date||today())+'.'+ext}
+function exportJSON(){download(fname('Assessment','json'),JSON.stringify(S,null,1),'application/json');toast('Assessment saved to file')}
+function importJSON(ev){const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{S=Object.assign(blank(),JSON.parse(rd.result));save();refresh();toast('Assessment loaded')}catch(e){alert('Invalid file.')}};rd.readAsText(f);ev.target.value=''}
+function exportCSV(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ let out=[['Sheet','Document Type','Stage','ID','Requirement','Criticality','Reference','Response','Evidence','Observation','Recommendation'].map(q).join(',')];
+ activeTypes().forEach(d=>qsFor(d.id).forEach(x=>{const r=R(d.id,x.id);out.push(['Checklist',d.name,stName(x.st),x.id,x.q,CRIT[x.w],x.ref,RL[r.r]||'Not answered',r.e,r.o,['N','P'].includes(r.r)?x.rec:''].map(q).join(','))}));
+ out.push('');out.push(['Sheet','CAPA ID','Priority','Document Type','Stage','Gap','Finding','Action','Type','Department','Owner','Target Date','Status','Closure Evidence','Edited'].map(q).join(','));
+ actions().forEach(a=>out.push(['Action Plan',a.id,a.pr,a.dt.name,stName(a.stage),a.q?a.q.id+' '+a.q.q:'',a.finding,a.action,a.type,a.dept,a.own,a.due,a.st,a.ev,a.edited?'Yes':(a.auto?'No':'Manual')].map(q).join(',')));
+ download(fname('Export','csv'),'﻿'+out.join('\r\n'),'text/csv')}
+let resetArmed=false;
+function resetAll(){if(!resetArmed){resetArmed=true;$('#bReset').textContent='Click again to confirm';setTimeout(()=>{resetArmed=false;$('#bReset').textContent='Reset'},3000);return}
+ resetArmed=false;$('#bReset').textContent='Reset';S=blank();save();cur=null;refresh();toast('All data cleared')}
+function loadDemo(){if(Object.keys(S.resp).length&&!confirm('Replace current responses with demo data?'))return;
+ let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+ S=blank();S.meta={site:'Plant 2 – Oral Solid Dosage & QC Lab',dept:'Production, Packaging, QC, QA',ref:'DI-DLC-2026-014',assessor:'S. Gangwar',team:'QA DI Cell, QC Head, Production Head',date:today(),scope:'Paper & hybrid records; EDMS, LIMS, Empower CDS',auditee:'Head – Operations',reviewer:'QA Manager',approver:'Head QA'};
+ const bias={BMR:.78,BPR:.8,SOP:.88,FORM:.62,CHK:.7,LOG:.6,STP:.86,SPEC:.92,TDS:.58,PRT:.82};
+ const EV=['SOP-QA-012 v05 reviewed','Issuance register 2026 checked (pp. 12–40)','5 executed records sampled','Audit trail report reviewed','Training matrix verified','Archive walk-through done','Change control CC-26-118 reviewed'];
+ const OB={P:'Procedure exists but implementation is inconsistent; 2 of 5 samples deviated.',N:'No procedure or record available; control not implemented.'};
+ DOCTYPES.forEach(d=>qsFor(d.id).forEach(q=>{const x=rnd(),p=bias[d.id];let r=x<p?'C':x<p+(1-p)*.55?'P':x<p+(1-p)*.9?'N':'NA';if(q.id==='APR-02'&&rnd()<.5)r='NA';
+  S.resp[d.id+'|'+q.id]={r,e:r==='NA'?'':EV[Math.floor(rnd()*EV.length)],o:r==='NA'?'Not applicable: paper-based process':(OB[r]||'')}}));
+ const owners=['R. Sharma (QA)','P. Iyer (QC)','A. Khan (Prod.)','M. Rao (Packing)','N. Desai (QA Doc. Cell)'];
+ actions().forEach((a,i)=>{const x=rnd();S.ap[a.key]={own:owners[i%owners.length],st:x<.5?'Open':x<.75?'In Progress':x<.92?'Completed':'Verified'}});
+ S.manual.push({mid:'demo1',dt:'GEN',stage:'MON',pr:'P2',finding:'No DI KPI dashboard reviewed in management review.',action:'Define documentation DI KPIs (GDP error rate, unreconciled copies, overdue reviews) and present them monthly in management review.',type:'Preventive',st:'Open',due:addDays(60),dept:'QA',own:'Head QA'});
+ save();cur=null;refresh();go('dash');toast('Demo data loaded')}
+
+/* ===== INIT ===== */
+$('#mStages').innerHTML='<table><tr><th>#</th><th>Stage</th><th>Focus</th><th>Common</th></tr>'+STAGES.map((s,i)=>`<tr><td><span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:${STC[i]};color:#fff;font-weight:800;font-size:11px">${i+1}</span></td><td><b>${s.name}</b></td><td style="font-size:12.5px">${s.desc}</td><td>${COMMON.filter(q=>q.st===s.id).length}</td></tr>`).join('')+'</table>';
+function refresh(){renderSetup();renderDash();renderAssess();renderAction();renderROpts();navCounts()}
+refresh();go('dash');
+
+/* ===== COVER ===== */
+(function(){
+ const cv=$('#cover'),cnv=$('#net'),ctx=cnv.getContext('2d');let pts=[],raf=null,W,H,mx=-999,my=-999;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function size(){W=cnv.width=innerWidth*devicePixelRatio;H=cnv.height=innerHeight*devicePixelRatio;
+  const n=Math.min(110,Math.floor(innerWidth*innerHeight/14000));pts=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.35*devicePixelRatio,vy:(Math.random()-.5)*.35*devicePixelRatio,r:(Math.random()*1.8+.8)*devicePixelRatio}))}
+ function draw(){ctx.clearRect(0,0,W,H);const L=130*devicePixelRatio;
+  for(const p of pts){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;const dx=p.x-mx,dy=p.y-my,d=Math.hypot(dx,dy);if(d<140*devicePixelRatio&&d>0){p.x+=dx/d*1.2;p.y+=dy/d*1.2}}
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<L){ctx.strokeStyle=`rgba(158,197,244,${(1-d/L)*.35})`;ctx.lineWidth=devicePixelRatio*.8;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+  for(const p of pts){ctx.fillStyle='rgba(126,226,184,.85)';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}raf=requestAnimationFrame(draw)}
+ function counters(){$$('#cover [data-count]').forEach(el=>{const t=+el.dataset.count,t0=performance.now()+1200,dur=1400;(function step(now){const k=Math.min(1,Math.max(0,(now-t0)/dur));el.textContent=Math.round(t*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)})(performance.now())})}
+ $('#cvD').dataset.count=DOCTYPES.length;$('#cvQ').dataset.count=COMMON.length+Object.values(SPEC).reduce((a,b)=>a+b.length,0);
+ function show(){cv.style.display='';cv.classList.remove('out');size();if(!reduce){cancelAnimationFrame(raf);draw()}counters();cv.focus()}
+ function enter(){if(cv.classList.contains('out'))return;cv.classList.add('out');setTimeout(()=>{cv.style.display='none';cancelAnimationFrame(raf)},800)}
+ cv.addEventListener('click',enter);
+ cv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enter()}});
+ cv.addEventListener('mousemove',e=>{mx=e.clientX*devicePixelRatio;my=e.clientY*devicePixelRatio});
+ addEventListener('resize',()=>{if(cv.style.display!=='none')size()});
+ $('#brandHome').addEventListener('click',show);
+ show();
+})();
+</script>
+</body>
+</html>

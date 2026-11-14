@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>QMS Compass</title>
+<link rel="stylesheet" href="/_shared/fonts/ibm-plex.css">
+<link rel="stylesheet" href="/launcher.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="18.5" class="mark-ring"/>
+      <path d="M20 6 L24 20 L20 34 L16 20 Z" class="mark-needle"/>
+      <path d="M20 6 L24 20 L16 20 Z" class="mark-north"/>
+      <circle cx="20" cy="20" r="2.2" class="mark-pin"/>
+    </svg>
+    <div>
+      <p class="eyebrow">QMS Compass</p>
+      <h1>Quality tools for GMP teams</h1>
+    </div>
+  </div>
+  <p class="pill" title="Your files are opened and saved only on this computer. The only connections are licence checks and the Claude requests you start, sent with your own API key.">
+    <span class="dot" aria-hidden="true"></span>Files stay on this computer
+  </p>
+</header>
+
+<main>
+  <!-- Shown whenever the licence is not active: tools are not available. -->
+  <section id="lock" class="lock" hidden aria-labelledby="lock-title">
+    <h2 id="lock-title"></h2>
+    <p id="lock-message" class="lead"></p>
+
+    <form id="activate-form" class="form" hidden>
+      <label for="license-key">Licence key</label>
+      <div class="row">
+        <input id="license-key" name="key" autocomplete="off" spellcheck="false" placeholder="QMS-XXXX-XXXX-XXXX-XXXX-XXXX" required>
+        <button class="primary" type="submit">Activate</button>
+      </div>
+      <p class="hint">Activation needs the internet once. After that, QMS Compass works offline and checks in when it can.</p>
+    </form>
+
+    <div id="check-row" class="row" hidden>
+      <button id="check-now" class="primary" type="button">Check now</button>
+      <button id="show-move" class="ghost" type="button">Change device…</button>
+    </div>
+
+    <form id="move-form" class="form" hidden>
+      <p class="hint">Moves your licence to this computer. Allowed once per licence year; the other computer stops working at its next check.</p>
+      <label for="move-key">Licence key</label>
+      <input id="move-key" autocomplete="off" spellcheck="false" required>
+      <label for="move-user">User ID</label>
+      <input id="move-user" autocomplete="off" spellcheck="false" required>
+      <label for="move-email">Email on the licence</label>
+      <input id="move-email" type="email" autocomplete="off" spellcheck="false">
+      <div class="row"><button class="primary" type="submit">Move licence here</button></div>
+    </form>
+
+    <p id="lock-result" class="result" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="home" hidden>
+    <ul id="modules" class="grid" aria-label="Tools"></ul>
+
+    <details id="settings" class="settings">
+      <summary>Settings</summary>
+      <div class="settings-grid">
+        <section aria-labelledby="ai-title">
+          <h3 id="ai-title">Claude (AI drafting)</h3>
+          <p class="hint">DMAIC can draft text with Claude using your own Anthropic API key. The key is stored in this computer's keychain and sent only to api.anthropic.com. Tool pages never see it.</p>
+          <p id="ai-state" class="state"></p>
+          <form id="key-form" class="form">
+            <label for="api-key">Anthropic API key</label>
+            <div class="row">
+              <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" required>
+              <button class="primary" type="submit">Save and test</button>
+            </div>
+          </form>
+          <div class="row">
+            <button id="clear-key" class="ghost" type="button">Remove key</button>
+          </div>
+          <form id="model-form" class="form">
+            <label for="model">Model</label>
+            <div class="row">
+              <input id="model" autocomplete="off" spellcheck="false" required>
+              <button class="ghost" type="submit">Save model</button>
+            </div>
+          </form>
+          <p id="ai-result" class="result" role="status" aria-live="polite"></p>
+        </section>
+
+        <section aria-labelledby="lic-title">
+          <h3 id="lic-title">Licence</h3>
+          <dl id="license-details" class="details"></dl>
+          <div class="row">
+            <button id="check-now-2" class="ghost" type="button">Check now</button>
+          </div>
+          <p id="lic-result" class="result" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="foot">
+  <span id="version"></span>
+  <span class="sep" aria-hidden="true">·</span>
+  <span id="storage"></span>
+  <button id="erase" class="link danger" type="button">Erase all working data…</button>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="/launcher.js"></script>
+</body>
+</html>

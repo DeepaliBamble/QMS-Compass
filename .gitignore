@@ -1,0 +1,10 @@
+node_modules/
+dist/
+generated/
+*.tmp.*
+electronegativity*.csv
+electronegativity*.sarif
+__pycache__/
+.pytest_cache/
+*.log
+.DS_Store

@@ -1,0 +1,88 @@
+# Packaging for QMS Compass desktop. Run the npm "dist:*" scripts (they rebuild modules first).
+appId: com.qmscompass.desktop
+productName: QMS Compass
+copyright: Copyright © 2026 QMS Compass
+directories:
+  output: dist
+  buildResources: packaging
+
+files:
+  - package.json
+  - src/main/**
+  - src/launcher/**
+  - generated/**
+  - "!**/*.map"
+asar: true
+# Marks the build as release: environment overrides and DevTools are disabled, the startup-switch
+# allowlist is enforced, and the licence server must be https. Keep licenseUrl in sync with package.json.
+extraMetadata:
+  qms:
+    build: release
+    licenseUrl: https://license.qmscompass.example
+    defaultModel: claude-sonnet-5-5
+
+# Electron fuses are flipped in the binary at package time. They are what stop someone
+# reusing the signed app as a Node runtime or attaching a debugger to it.
+electronFuses:
+  runAsNode: false                           # ignore ELECTRON_RUN_AS_NODE
+  enableNodeOptionsEnvironmentVariable: false # ignore NODE_OPTIONS
+  enableNodeCliInspectArguments: false        # ignore --inspect / --inspect-brk
+  enableEmbeddedAsarIntegrityValidation: true # refuse a modified app.asar (macOS, Windows)
+  onlyLoadAppFromAsar: true                   # never load app code from a loose folder
+  grantFileProtocolExtraPrivileges: false     # file:// gets no special powers
+  enableCookieEncryption: true
+  loadBrowserProcessSpecificV8Snapshot: false
+
+# ---------- Linux ----------
+# The app needs the network for licence checks and Claude, so no build is OS-isolated any more.
+# What may be contacted is enforced inside the app (DNS allowlist, egress session, request filters).
+linux:
+  target: [deb, flatpak]
+  executableName: qms-compass
+  category: Office
+  synopsis: GMP quality tools that keep files on this computer
+  icon: icon.png
+  maintainer: QMS Compass
+deb:
+  packageCategory: misc
+flatpak:
+  runtime: org.freedesktop.Platform
+  runtimeVersion: "24.08"
+  sdk: org.freedesktop.Sdk
+  base: org.electronjs.Electron2.BaseApp
+  baseVersion: "24.08"
+  finishArgs:
+    # Network (licence checks + Claude only; enforced in-app), display and GPU. Deliberately NOT
+    # included: --socket=session-bus, --talk-name=org.freedesktop.Flatpak (host escape), and broad
+    # --filesystem access. Opening and saving files goes through the desktop portal file chooser.
+    - --share=network
+    - --share=ipc
+    - --socket=x11
+    - --socket=wayland
+    - --device=dri
+    - --env=GTK_USE_PORTAL=1
+
+# ---------- Windows ----------
+# Per-machine install. No firewall rule: Windows block rules override allow rules, so a block on
+# the .exe would also stop licence checks and Claude. IT can restrict the app at their proxy.
+win:
+  target: [nsis]
+  icon: icon.png
+nsis:
+  oneClick: false
+  perMachine: true
+  allowElevation: true
+  allowToChangeInstallationDirectory: false
+
+# ---------- macOS ----------
+# App Sandbox with outgoing connections only (licence + Claude); no incoming connections.
+# Must be validated on a Mac (Phase 0): see docs/SECURITY.md, "macOS".
+mac:
+  target: [dmg]
+  category: public.app-category.business
+  icon: icon.png
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: packaging/mac/entitlements.mac.plist
+  entitlementsInherit: packaging/mac/entitlements.mac.inherit.plist
+  notarize: false # set true in CI once APPLE_ID / APPLE_TEAM_ID / APPLE_APP_SPECIFIC_PASSWORD are configured
