@@ -32,6 +32,9 @@
 }
 
 * { box-sizing: border-box; }
+/* A class that sets `display` outranks the UA's `[hidden] { display: none }`,
+   so `hidden` has to win explicitly: .form and .row are toggled that way. */
+[hidden] { display: none !important; }
 html, body { height: 100%; }
 body {
   margin: 0;

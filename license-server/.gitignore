@@ -1,5 +1,6 @@
 .venv/
 keys/
 *.db
+.admin_token
 __pycache__/
 .pytest_cache/
